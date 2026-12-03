@@ -14,7 +14,7 @@ import { absoluteUrl } from "@/lib/site-url";
  * listed without a code change.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date("2026-11-21T00:00:00Z");
+  const now = new Date("2026-12-02T00:00:00Z");
   const [programs, campaigns, stories, policies] = await Promise.all([
     getPublicPrograms(),
     getPublicCampaigns(),
@@ -43,6 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/donate", priority: 0.9, changeFrequency: "monthly" },
     { path: "/donate/local", priority: 0.8, changeFrequency: "monthly" },
     { path: "/donate/international", priority: 0.7, changeFrequency: "monthly" },
+    { path: "/donate/status", priority: 0.6, changeFrequency: "weekly" },
     { path: "/transparency", priority: 0.7, changeFrequency: "monthly" },
     { path: "/safeguarding", priority: 0.7, changeFrequency: "yearly" },
     { path: "/faq", priority: 0.7, changeFrequency: "monthly" },

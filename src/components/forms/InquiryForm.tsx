@@ -26,6 +26,10 @@ export type InquiryFormProps = {
   consentNote?: string;
   tone?: "light" | "dark";
   compact?: boolean;
+  /** Label for the subject select. */
+  topicLabel?: string;
+  /** Overrides the default subject list (for example, membership tiers). */
+  topicOptions?: string[];
 };
 
 const AMOUNT_BANDS = [
@@ -42,6 +46,7 @@ const METHODS = [
   "M-Pesa",
   "Card (international)",
   "Bank transfer",
+  "PayPal",
   "Recurring / monthly",
   "In kind supplies",
   "Not sure yet",
@@ -105,7 +110,10 @@ export function InquiryForm({
   consentNote,
   tone = "light",
   compact = false,
+  topicLabel = "Subject",
+  topicOptions,
 }: InquiryFormProps) {
+  const topics = topicOptions ?? TOPICS;
   const visible = { ...defaultShow, ...show };
   const dark = tone === "dark";
 
@@ -409,7 +417,7 @@ export function InquiryForm({
         {visible.topic && (
           <div className={compact ? "" : "sm:col-span-2"}>
             <label htmlFor={`${kind}-topic`} className={labelClass}>
-              Subject
+              {topicLabel}
             </label>
             <select
               id={`${kind}-topic`}
@@ -418,8 +426,8 @@ export function InquiryForm({
               onChange={(event) => update("topic", event.target.value)}
               className={inputClass}
             >
-              <option value="">Choose a subject</option>
-              {TOPICS.map((topic) => (
+              <option value="">Choose an option</option>
+              {topics.map((topic) => (
                 <option key={topic} value={topic}>
                   {topic}
                 </option>
@@ -530,7 +538,7 @@ export function InquiryForm({
           className={`group inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition-all disabled:opacity-60 ${
             dark
               ? "bg-ochre text-ink hover:bg-[#e6b167]"
-              : "bg-ink text-bone hover:bg-ink-3"
+              : "bg-clay text-paper hover:bg-clay-dark"
           }`}
         >
           {status === "sending" ? "Sending…" : submitLabel}

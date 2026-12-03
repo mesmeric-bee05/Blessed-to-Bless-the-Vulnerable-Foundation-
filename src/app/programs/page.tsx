@@ -54,6 +54,9 @@ export default async function ProgramsPage() {
 
       <section className="section">
         <div className="wrap">
+          {/* The page title already names the section, so this heading is for
+              heading order only: cards carry h3, which needs an h2 above it. */}
+          <h2 className="sr-only">Our programme areas</h2>
           <div className="grid gap-5 sm:grid-cols-2 lg:gap-6">
             {programs.map((program, index) => (
               <Reveal key={program.slug} delay={index * 80}>

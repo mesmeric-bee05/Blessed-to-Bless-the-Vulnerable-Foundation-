@@ -89,6 +89,9 @@ export default async function CampaignsPage() {
 
       <section className="section">
         <div className="wrap">
+          {/* Cards carry h3; this keeps the heading order sequential after the
+              page title without repeating it visually. */}
+          <h2 className="sr-only">Campaigns you can support</h2>
           <div className="grid gap-5 md:grid-cols-2 lg:gap-6">
             {campaigns.map((campaign, index) => (
               <Reveal key={campaign.slug} delay={index * 70}>

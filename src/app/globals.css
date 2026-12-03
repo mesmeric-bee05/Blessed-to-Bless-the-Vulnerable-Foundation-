@@ -3,7 +3,10 @@
 /* ==========================================================================
    BBVF design system
    A warm, editorial system built on Kenyan textile geometry: bone paper,
-   forest ink, clay and ochre. Display serif for voice, grotesk for clarity.
+   forest ink and ochre. Brand blue and brand green carry meaning, following
+   BBVF's brand guide: blue for navigation, links and information; green for
+   giving and other primary calls to action; white/paper for content areas.
+   Display serif for voice, grotesk for clarity.
    ========================================================================== */
 
 @theme {
@@ -18,8 +21,14 @@
   --color-bone: #f6f1e6;
   --color-paper: #fffdf8;
   --color-mist: #e7dfcf;
-  --color-clay: #a94a2e;
-  --color-clay-dark: #86371f;
+  /* Brand green — primary actions (donate, start, submit). */
+  /* Slightly deepened from #24834a so green text passes WCAG AA on bone and
+     paper (4.8:1) while buttons keep white text at 5.1:1. */
+  --color-clay: #1f7a44;
+  --color-clay-dark: #1b6b3b;
+  /* Brand blue — navigation, links and informational accents. */
+  --color-brand: #1769aa;
+  --color-brand-dark: #125286;
   --color-ochre: #d9a253;
   --color-sage: #7f9a8a;
 
@@ -77,7 +86,7 @@ p {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-clay);
+  outline: 2px solid var(--color-brand);
   outline-offset: 3px;
   border-radius: 2px;
 }
@@ -111,12 +120,57 @@ svg {
   }
 }
 
+/* Edge-to-edge on phones: respect the notch and rounded corners. */
+@media (max-width: 767px) {
+  .wrap {
+    padding-left: max(1.25rem, env(safe-area-inset-left));
+    padding-right: max(1.25rem, env(safe-area-inset-right));
+  }
+}
+
+/* ------------------------ small-screen ergonomics ------------------------- */
+
+/*
+ * iOS Safari zooms the whole page when a focused field renders below 16px,
+ * which leaves a phone user panned into a corner of the form. Forcing 16px on
+ * small screens keeps the page still and the keyboard predictable.
+ */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}
+
+/* A tap target of at least 24x24 CSS px is the WCAG 2.2 minimum; these inline
+ * links get 32px so a thumb can find them without covering the next line. */
+.tap-target {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+
+/* Long unbroken strings (emails, reference numbers) must not widen a phone. */
+.break-anywhere {
+  overflow-wrap: anywhere;
+}
+
 .section {
   padding-block: clamp(3.5rem, 8vw, 7rem);
 }
 
+/*
+ * Fallback-first colour values.
+ * `color-mix()` needs iOS 16.2+/Safari 16.2+, and an iPhone 7 Plus stops at
+ * iOS 15. A browser that does not understand the second declaration keeps the
+ * plain value here; a browser that does uses the mixed one. Without this the
+ * card borders, rules and lede text silently lose their colour on those
+ * phones. See docs/BROWSER-SUPPORT.md.
+ */
 .hairline {
-  border-top: 1px solid color-mix(in srgb, var(--color-ink) 14%, transparent);
+  border-top: 1px solid rgba(12, 26, 21, 0.14);
+  border-top-color: color-mix(in srgb, var(--color-ink) 14%, transparent);
 }
 
 /* -------------------------------- typography ------------------------------ */
@@ -147,12 +201,14 @@ svg {
 .lede {
   font-size: clamp(1.05rem, 1.5vw, 1.25rem);
   line-height: 1.65;
+  color: #3d4e46;
   color: color-mix(in srgb, var(--color-ink) 78%, transparent);
 }
 
 .prose-bbvf {
   font-size: 1.0625rem;
   line-height: 1.75;
+  color: #26382f;
   color: color-mix(in srgb, var(--color-ink) 86%, transparent);
 }
 
@@ -174,7 +230,7 @@ svg {
 }
 
 .prose-bbvf a {
-  color: var(--color-clay);
+  color: var(--color-brand);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -214,6 +270,16 @@ svg {
 .woven {
   background-image: repeating-linear-gradient(
       90deg,
+      rgba(217, 162, 83, 0.12) 0 1px,
+      transparent 1px 14px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(127, 154, 138, 0.1) 0 1px,
+      transparent 1px 14px
+    );
+  background-image: repeating-linear-gradient(
+      90deg,
       color-mix(in srgb, var(--color-ochre) 12%, transparent) 0 1px,
       transparent 1px 14px
     ),
@@ -239,7 +305,8 @@ svg {
 
 .card {
   background: var(--color-paper);
-  border: 1px solid color-mix(in srgb, var(--color-ink) 11%, transparent);
+  border: 1px solid rgba(12, 26, 21, 0.11);
+  border-color: color-mix(in srgb, var(--color-ink) 11%, transparent);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-soft);
 }
@@ -253,7 +320,8 @@ svg {
 
 .rule {
   height: 1px;
-  background: color-mix(in srgb, var(--color-ink) 14%, transparent);
+  background: rgba(12, 26, 21, 0.14);
+  background-color: color-mix(in srgb, var(--color-ink) 14%, transparent);
 }
 
 /* ------------------------------- 3D hero art ------------------------------ */
@@ -363,6 +431,53 @@ svg {
     inset 0 -18px 40px rgba(12, 26, 21, 0.45);
 }
 
+/* ------------------------------ field imagery ----------------------------- */
+
+.art-window {
+  isolation: isolate;
+}
+
+@keyframes art-drift {
+  from {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.13) translate3d(-1.6%, -1.4%, 0);
+  }
+}
+
+.art-drift {
+  animation: art-drift 24s var(--ease-out-soft) infinite alternate;
+}
+
+@keyframes film-pan {
+  from {
+    transform: scale(1.08) translate3d(-1.6%, 0, 0);
+  }
+  to {
+    transform: scale(1.08) translate3d(1.6%, 0, 0);
+  }
+}
+
+.film-pan {
+  animation: film-pan 32s ease-in-out infinite alternate;
+}
+
+@keyframes caption-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.caption-in {
+  animation: caption-in 700ms var(--ease-out-soft) both;
+}
+
 /* ------------------------------- interactions ----------------------------- */
 
 .tilt {
@@ -445,6 +560,16 @@ summary::-webkit-details-marker {
 
 .no-scroll {
   overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* The mobile menu panel is the scroll container on small screens; keep the
+ * page behind it from rubber-banding on iOS. */
+@media (max-width: 1279px) {
+  #mobile-menu {
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
 }
 
 /* Respect every visitor's motion preference, everywhere. */
@@ -460,7 +585,11 @@ summary::-webkit-details-marker {
 
   .orbital,
   .tilt,
+  .art-drift,
+  .film-pan,
+  .caption-in,
   [data-reveal] {
+    animation: none !important;
     transition: none !important;
     transform: none !important;
   }

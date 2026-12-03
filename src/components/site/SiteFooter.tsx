@@ -16,7 +16,10 @@ export function SiteFooter() {
         <div className="grid gap-12 py-16 md:py-20 lg:grid-cols-[1.15fr_2fr]">
           <div>
             <Wordmark tone="bone" />
-            <p className="mt-6 max-w-sm text-sm leading-relaxed text-bone/65">
+            <p className="mt-5 max-w-sm font-display text-base italic leading-snug text-ochre/90">
+              {site.tagline}
+            </p>
+            <p className="mt-3 max-w-sm text-sm leading-relaxed text-bone/65">
               {site.description}
             </p>
 
@@ -43,7 +46,8 @@ export function SiteFooter() {
                     <li key={`${group.title}-${item.href}-${item.label}`}>
                       <Link
                         href={item.href}
-                        className="link-underline text-[0.82rem] text-bone/70 transition-colors hover:text-bone"
+                        prefetch={false}
+                        className="link-underline tap-target text-[0.84rem] text-bone/70 transition-colors hover:text-bone"
                       >
                         {item.label}
                       </Link>
@@ -77,9 +81,24 @@ export function SiteFooter() {
             </div>
             <div className="shrink-0 text-xs text-bone/60">
               <p>Nairobi County, Kenya</p>
-              <p className="mt-1">
-                {site.contact.phone ?? "Contact channels pending verification"}
-              </p>
+              {site.contact.phone ? (
+                <a
+                  href={`tel:${site.contact.phone}`}
+                  className="tap-target mt-1 block text-bone/80 underline decoration-bone/25 underline-offset-2 hover:text-bone"
+                >
+                  {site.contact.phoneDisplay}
+                </a>
+              ) : null}
+              {site.contact.email ? (
+                <a
+                  href={`mailto:${site.contact.email}`}
+                  className="tap-target mt-1 break-anywhere text-bone/80 underline decoration-bone/25 underline-offset-2 hover:text-bone"
+                >
+                  {site.contact.email}
+                </a>
+              ) : (
+                <p className="mt-1">Contact channels pending verification</p>
+              )}
             </div>
           </div>
         </div>
@@ -89,23 +108,23 @@ export function SiteFooter() {
             © {year} {site.name}. All rights reserved.
           </p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <Link href="/policies" className="hover:text-bone/80">
+            <Link href="/policies" className="tap-target hover:text-bone/80">
               Policies
             </Link>
-            <Link href="/policies/accessibility" className="hover:text-bone/80">
+            <Link href="/policies/accessibility" className="tap-target hover:text-bone/80">
               Accessibility
             </Link>
-            <Link href="/transparency" className="hover:text-bone/80">
+            <Link href="/transparency" className="tap-target hover:text-bone/80">
               Transparency
             </Link>
-            <Link href="/sitemap.xml" className="hover:text-bone/80">
+            <Link href="/sitemap.xml" className="tap-target hover:text-bone/80">
               Sitemap
             </Link>
             <a
               href={site.externalProfile.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 hover:text-bone/80"
+              className="tap-target items-center gap-1 hover:text-bone/80"
             >
               Our Jamii
               <ArrowUpRight className="h-3 w-3" />

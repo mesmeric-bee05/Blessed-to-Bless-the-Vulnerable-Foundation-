@@ -4,6 +4,8 @@ import { ProgressLedger } from "@/components/ui/ProgressLedger";
 import { ProgramGlyph } from "@/components/brand/ProgramGlyph";
 import { programs } from "@/content/programs";
 import { ArrowUpRight } from "@/components/ui/icons";
+import { campaignPhoto } from "@/content/service-art";
+import { Photo } from "@/components/ui/Photo";
 
 export function CampaignCard({
   campaign,
@@ -16,6 +18,7 @@ export function CampaignCard({
 }) {
   const program = programs.find((p) => p.slug === campaign.programSlug);
   const dark = tone === "dark";
+  const photo = campaignPhoto(campaign.slug);
 
   return (
     <article
@@ -25,6 +28,28 @@ export function CampaignCard({
           : "border-ink/10 bg-paper shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)]"
       } ${featured ? "md:p-9" : ""}`}
     >
+      {photo && (
+        <div
+          className={`relative -mx-6 -mt-6 mb-5 overflow-hidden md:-mx-7 md:-mt-7 ${
+            featured ? "md:-mx-9 md:-mt-9" : ""
+          }`}
+        >
+          <Photo
+            src={photo.src}
+            alt={photo.alt}
+            width={photo.width}
+            height={photo.height}
+            sizes="(max-width: 767px) 92vw, (max-width: 1023px) 92vw, 42vw"
+            className={`w-full object-cover transition-transform duration-[900ms] ease-[var(--ease-out-soft)] group-hover:scale-[1.03] ${
+              featured ? "aspect-[16/9]" : "aspect-[16/9] sm:aspect-[2/1]"
+            }`}
+          />
+          <span className="absolute left-4 top-4 rounded-full border border-bone/25 bg-ink/55 px-2.5 py-1 text-[0.52rem] font-semibold uppercase tracking-[0.16em] text-bone/85 backdrop-blur-sm">
+            {photo.credit}
+          </span>
+        </div>
+      )}
+
       <div className="flex items-center justify-between gap-4">
         <span
           className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.14em] ${
@@ -48,7 +73,11 @@ export function CampaignCard({
           featured ? "text-[1.9rem] md:text-[2.35rem]" : "text-[1.30rem]"
         } ${dark ? "text-bone" : "text-ink"}`}
       >
-        <Link href={`/campaigns/${campaign.slug}`} className="focus:outline-none">
+        <Link
+          href={`/campaigns/${campaign.slug}`}
+          prefetch={false}
+          className="focus:outline-none"
+        >
           <span className="absolute inset-0" aria-hidden="true" />
           {featured ? campaign.title : campaign.shortTitle}
         </Link>

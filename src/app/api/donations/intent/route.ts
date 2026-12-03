@@ -23,7 +23,9 @@ const schema = z.object({
   phone: z.string().trim().max(32).optional(),
   campaignSlug: z.string().trim().max(80).optional(),
   consent: z.literal(true),
-  website: z.string().max(0).optional(),
+  // The honeypot must validate, or the schema rejects the bot before the
+  // silent-accept branch runs and the bot learns which field caught it.
+  website: z.string().max(200).optional(),
   startedAt: z.number().int().positive().optional(),
 });
 

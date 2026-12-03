@@ -55,8 +55,8 @@ export default function LocalGivingPage() {
                     d: "Use the link below. It goes to BBVF's organisation page on Our Jamii, not to a private message or a forwarded number.",
                   },
                   {
-                    t: "Choose the campaign",
-                    d: "Each campaign page states its target and the amount displayed as received. Read it before you give.",
+                    t: "Open “Campaigns” and choose the appeal",
+                    d: "BBVF has four campaigns on that profile. The page may open on whichever one is currently featured — so open the campaigns list and pick the appeal you actually want to support. Each one states its target and the amount displayed as received.",
                   },
                   {
                     t: "Follow the M-Pesa prompt",
@@ -129,9 +129,25 @@ export default function LocalGivingPage() {
                   A direct Safaricom Daraja STK Push flow requires a developer app
                   registered under BBVF&rsquo;s own KRA PIN and paybill or till number.
                   That onboarding is not complete, so this site does not simulate
-                  it. When live, payment will be credited only after a verified,
-                  signed server-side callback — never from a browser message.
+                  it. When live, payment will be credited only after BBVF has
+                  re-queried Safaricom for the result — never from a browser
+                  message or an unverified callback.
                 </PendingNote>
+
+                <div className="rounded-[var(--radius-card)] border border-ink/10 bg-paper p-6">
+                  <h2 className="font-display text-lg text-ink">
+                    Prefer not to pay online?
+                  </h2>
+                  <p className="mt-2 text-xs leading-relaxed text-ink/70">
+                    BBVF is arranging a place where supplies and in-kind donations
+                    can be dropped off. Use the{" "}
+                    <Link href="/contact" className="text-clay underline underline-offset-2">
+                      contact form
+                    </Link>{" "}
+                    before travelling, so that someone is expecting you and you get
+                    a receipt. Do not leave goods at an unstaffed address.
+                  </p>
+                </div>
 
                 <div className="rounded-[var(--radius-card)] border border-ink/10 bg-bone/70 p-6">
                   <h2 className="font-display text-lg text-ink">Need a receipt?</h2>
@@ -154,7 +170,7 @@ export default function LocalGivingPage() {
         <div className="wrap">
           <Link
             href="/donate"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-ink hover:text-clay"
+            className="inline-flex min-h-6 items-center gap-2 text-sm font-semibold text-ink hover:text-clay"
           >
             Back to all giving routes
             <ArrowUpRight className="h-4 w-4" />

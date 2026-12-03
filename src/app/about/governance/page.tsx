@@ -4,7 +4,7 @@ import { PageHero } from "@/components/ui/PageHero";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Reveal } from "@/components/motion/Reveal";
 import { PendingNote } from "@/components/ui/PendingNote";
-import { governance } from "@/content/governance";
+import { governance, legalFacts } from "@/content/governance";
 import { pageMetadata, breadcrumbSchema } from "@/lib/seo";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { ArrowUpRight, Check } from "@/components/ui/icons";
@@ -32,8 +32,46 @@ export default function GovernancePage() {
         eyebrow="Governance & registration"
         title="Accountability stated plainly — including what is not yet confirmed."
         intro={<p>{governance.statement}</p>}
-        meta={<span>Last reviewed 21 November 2026</span>}
+        meta={<span>Last reviewed 27 November 2026</span>}
       />
+
+      <div className="wrap mt-10">
+        <div className="grid gap-8 rounded-[var(--radius-card)] border border-ink/10 bg-paper p-6 md:grid-cols-[0.9fr_1.1fr] md:p-8 lg:gap-12">
+          <div>
+            <p className="eyebrow text-clay">Confirmed record</p>
+            <h2 className="display-sm mt-3 text-ink">Who BBVF is, legally.</h2>
+            <p className="mt-4 text-sm leading-relaxed text-ink/70">
+              These details come from BBVF&rsquo;s Organization Profile, which was
+              prepared from the Constitution adopted in July 2026. They are
+              published as the organisation states them; the certificate number
+              itself is still withheld until a copy is supplied.
+            </p>
+            <Link
+              href="/about/leadership"
+              className="group mt-6 inline-flex items-center gap-2 border-b border-ink/20 pb-1 text-sm font-semibold text-ink hover:border-clay hover:text-clay"
+            >
+              The board and Executive Director
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <dl className="divide-y divide-ink/10 border-y border-ink/10">
+            {legalFacts.map((fact) => (
+              <div
+                key={fact.label}
+                className="grid gap-1 py-3 sm:grid-cols-[0.75fr_1.25fr] sm:gap-5"
+              >
+                <dt className="text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-ink/65">
+                  {fact.label}
+                </dt>
+                <dd className="text-sm leading-relaxed text-ink/80">
+                  {fact.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
 
       <section className="section">
         <div className="wrap">
@@ -119,17 +157,17 @@ export default function GovernancePage() {
           </div>
 
           <div className="mt-8 grid gap-4 md:grid-cols-2">
-            <PendingNote title="Why we do not publish a registration number">
-              Kenya&rsquo;s NGO-to-PBO transition has been legislated, litigated and
-              extended. Publishing an unverified number would be worse than
-              publishing none. BBVF&rsquo;s counsel is confirming the entity type and
-              current filing position; this page will be updated with the verified
-              number and registering authority.
+            <PendingNote title="Why the certificate number is still withheld">
+              The legal status above is confirmed; the certificate number is not
+              yet published, because no copy of the certificate has been supplied
+              for checking. A number typed from memory is exactly what an
+              impersonation site needs, so it waits for the document.
             </PendingNote>
-            <PendingNote title="Why there are no named board members yet">
-              Each board and leadership profile requires a real person&rsquo;s written
-              consent to be named and photographed. Inventing names to fill a page
-              would be a serious misrepresentation and a safeguarding failure.
+            <PendingNote title="Why some profiles are still thin">
+              The founding board is named because the Constitution names it. Full
+              biographies, individual photographs and the safeguarding and finance
+              leads&rsquo; names follow only when each person supplies them and agrees
+              to be published.
             </PendingNote>
           </div>
         </div>

@@ -7,12 +7,14 @@ import { PendingNote } from "@/components/ui/PendingNote";
 import { ProgramGlyph } from "@/components/brand/ProgramGlyph";
 import { Reveal } from "@/components/motion/Reveal";
 import { campaigns as staticCampaigns } from "@/content/campaigns";
+import { campaignPhoto } from "@/content/service-art";
 import { getPublicCampaign, getPublicProgram } from "@/lib/cms-content";
 import { pageMetadata, breadcrumbSchema, donateActionSchema } from "@/lib/seo";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { site } from "@/content/site";
 import { formatDate } from "@/lib/format";
 import { ArrowUpRight, ExternalLink, Lock, Shield } from "@/components/ui/icons";
+import { Photo } from "@/components/ui/Photo";
 
 export const dynamicParams = true;
 export const revalidate = 300;
@@ -45,6 +47,7 @@ export default async function CampaignPage({
   const { slug } = await params;
   const campaign = await getPublicCampaign(slug);
   if (!campaign) notFound();
+  const photo = campaignPhoto(campaign.slug);
 
   const program = campaign.programSlug
     ? await getPublicProgram(campaign.programSlug)
@@ -134,6 +137,26 @@ export default async function CampaignPage({
         </div>
       </section>
 
+      {photo && (
+        <div className="wrap pt-8">
+          <figure className="overflow-hidden rounded-[var(--radius-card)] border border-ink/10 bg-ink">
+            <Photo
+              src={photo.src}
+              alt={photo.alt}
+              width={photo.width}
+              height={photo.height}
+              priority
+              sizes="(max-width: 767px) 92vw, 74vw"
+              className="aspect-[16/9] w-full object-cover sm:aspect-[21/9]"
+            />
+            <figcaption className="flex flex-wrap items-center justify-between gap-2 bg-ink px-4 py-2.5 text-[0.6rem] uppercase tracking-[0.14em] text-bone/65 md:px-5">
+              <span>{photo.credit}</span>
+              <span>Shown to illustrate this campaign, not a BBVF beneficiary</span>
+            </figcaption>
+          </figure>
+        </div>
+      )}
+
       <section className="section">
         <div className="wrap">
           <div className="grid gap-12 lg:grid-cols-[1fr_0.45fr] lg:gap-16">
@@ -177,7 +200,8 @@ export default async function CampaignPage({
                           M-Pesa via Our Jamii (available now)
                         </h3>
                         <p className="mt-1 text-xs text-ink/65">
-                          BBVF&rsquo;s public campaign profile.
+                          BBVF&rsquo;s public campaign profile on a separate
+                          website, opened in a new tab.
                         </p>
                       </div>
                       <a
@@ -186,7 +210,7 @@ export default async function CampaignPage({
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-xs font-semibold text-bone hover:bg-ink-3"
                       >
-                        Open profile
+                        Continue to Our Jamii
                         <ExternalLink className="h-3.5 w-3.5" />
                       </a>
                     </div>
@@ -277,17 +301,17 @@ export default async function CampaignPage({
                   <p className="eyebrow text-ink/65">Policies</p>
                   <ul className="mt-3 space-y-2 text-xs text-ink/70">
                     <li>
-                      <Link href="/policies/donations" className="hover:text-clay">
+                      <Link href="/policies/donations" className="tap-target hover:text-clay">
                         Donation terms
                       </Link>
                     </li>
                     <li>
-                      <Link href="/policies/privacy" className="hover:text-clay">
+                      <Link href="/policies/privacy" className="tap-target hover:text-clay">
                         Privacy notice
                       </Link>
                     </li>
                     <li>
-                      <Link href="/policies/accessibility" className="hover:text-clay">
+                      <Link href="/policies/accessibility" className="tap-target hover:text-clay">
                         Accessibility statement
                       </Link>
                     </li>

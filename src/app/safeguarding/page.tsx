@@ -7,7 +7,8 @@ import { InquiryForm } from "@/components/forms/InquiryForm";
 import { PendingNote } from "@/components/ui/PendingNote";
 import { pageMetadata, breadcrumbSchema } from "@/lib/seo";
 import { JsonLd } from "@/components/ui/JsonLd";
-import { Shield, Lock, ArrowUpRight } from "@/components/ui/icons";
+import { Shield, Lock, ArrowUpRight, ExternalLink } from "@/components/ui/icons";
+import { site } from "@/content/site";
 
 export const metadata: Metadata = pageMetadata({
   title: "Safeguarding & reporting a concern",
@@ -109,10 +110,24 @@ export default function SafeguardingPage() {
 
               <div className="mt-8 grid gap-4 sm:grid-cols-2">
                 <PendingNote title="Policy status">
-                  BBVF&rsquo;s full child-safeguarding and vulnerable-adult policies are
-                  being finalised. This public summary describes the process
-                  implemented in this application and is published so that concerns
-                  can be raised now.
+                  The{" "}
+                  <Link
+                    href="/policies/safeguarding"
+                    className="text-clay underline underline-offset-2"
+                  >
+                    safeguarding policy
+                  </Link>{" "}
+                  and{" "}
+                  <Link
+                    href="/policies/child-protection"
+                    className="text-clay underline underline-offset-2"
+                  >
+                    child protection policy
+                  </Link>{" "}
+                  are published as drafts for consultation. BBVF&rsquo;s board has not
+                  yet adopted them and Kenyan counsel has not reviewed them. The
+                  reporting route they describe is the one this website operates
+                  today, so a concern can be raised now.
                 </PendingNote>
                 <PendingNote title="Takedown requests">
                   To request removal of a photograph or story, use this form and
@@ -138,7 +153,46 @@ export default function SafeguardingPage() {
                   You can report anonymously by leaving your name and email blank.
                   If you want a response, give us a safe way to reach you.
                 </p>
-                <div className="mt-6">
+
+                {/* A concern about a child must never depend on a form working.
+                    If the intake store is down the page says so, and this block
+                    is the route that still exists. */}
+                <div className="mt-5 rounded-xl border border-ink/15 bg-bone/70 p-4">
+                  <p className="text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-ink/60">
+                    If the form cannot send
+                  </p>
+                  <p className="mt-2 text-xs leading-relaxed text-ink/70">
+                    Email the same details to{" "}
+                    <a
+                      href={`mailto:${site.contact.email}?subject=${encodeURIComponent(
+                        "Safeguarding concern",
+                      )}`}
+                      className="font-semibold text-clay underline underline-offset-2"
+                    >
+                      {site.contact.email}
+                    </a>{" "}
+                    with <span className="font-semibold">Safeguarding</span> in the
+                    subject line. A report has not reached us until the form gives
+                    you a reference or you have sent that email — so if the form
+                    shows an error, use the email.
+                  </p>
+                  {site.contact.phone ? (
+                    <p className="mt-2 text-xs leading-relaxed text-ink/70">
+                      You can also call{" "}
+                      <a
+                        href={`tel:${site.contact.phone}`}
+                        className="font-semibold text-clay underline underline-offset-2"
+                      >
+                        {site.contact.phoneDisplay}
+                      </a>
+                      . A call is only logged as a report when someone answers it,
+                      so if it is not answered, send the email as well. If someone
+                      is in immediate danger, call 999 or 112 first.
+                    </p>
+                  ) : null}
+                </div>
+
+                <div className="mt-4">
                   <InquiryForm
                     kind="safeguarding"
                     submitLabel="Send safeguarding report"

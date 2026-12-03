@@ -38,12 +38,15 @@ export default async function PoliciesPage() {
         intro={
           <p>
             These documents describe how this website and the organisation behind
-            it handle data, money, media and access. Drafts are labelled as drafts:
-            they are published for transparency, not presented as legally reviewed
-            instruments.
+            it handle data, money, media and access. Each page states its review
+            status, so a document published for transparency says so plainly
+            instead of presenting itself as a legally reviewed instrument.
           </p>
         }
-        meta={[<span key="count">{policies.length} documents</span>, <span key="review">Last reviewed 21 November 2026</span>]}
+        meta={[
+          <span key="count">{policies.length} documents</span>,
+          <span key="review">Published 2 December 2026</span>,
+        ]}
       />
 
       <section className="section">
@@ -81,12 +84,14 @@ export default async function PoliciesPage() {
 
           <Reveal>
             <div className="mt-8">
-              <PendingNote title="Drafts for legal review">
-                The privacy notice, cookie notice, terms, donation terms, media
-                consent policy and data retention schedule are drafts prepared for
-                review by Kenyan counsel. They describe what the application
-                actually does; they are not legal advice and should not be treated
-                as final.
+              <PendingNote title="Published, with one caveat">
+                Every document listed here is linked from the site and states its
+                own status. Six describe practices this application actually
+                implements, but have not yet been reviewed by Kenyan counsel; the
+                safeguarding and child protection policies are drafts published
+                for consultation and have not yet been adopted by BBVF&rsquo;s
+                board. Each page says so at the top. When counsel or the board
+                returns comments, the text and the dates on this page are updated.
               </PendingNote>
             </div>
           </Reveal>

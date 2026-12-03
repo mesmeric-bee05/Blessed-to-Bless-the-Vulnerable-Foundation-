@@ -28,9 +28,14 @@ One rule runs through every page and every table:
 | Stripe hosted Checkout (cards) | Implemented; **opens only when keys are set** |
 | Contact phone / email / office address | Withheld — unverified |
 
-`NEXT_PUBLIC_SITE_STATUS` controls the pre-launch banner and robots policy.
-Switch it to `live` only after the launch checklist in
-`docs/CONTENT-GOVERNANCE.md` is signed off.
+`NEXT_PUBLIC_SITE_STATUS=live` opens indexing and keeps the site free of a
+staging banner. Individual pages still state plainly what is pending (legal
+registration, audited accounts, unverified phone number) rather than hiding it.
+Set `prelaunch` only for a private staging build.
+
+On Vercel, no configuration is required: the canonical origin falls back to the
+platform's own hostname when `NEXT_PUBLIC_SITE_URL` is unset. Set that variable
+to the final custom domain once it is ready.
 
 ---
 
