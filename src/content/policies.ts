@@ -9,11 +9,13 @@ export type Policy = {
   title: string;
   summary: string;
   updated: string;
+  /** The date BBVF published the document, where that is different to `updated`. */
+  publishedOn?: string;
   status: "draft-legal-review" | "published";
+  /** Set when a published document still awaits legal review, or a similar caveat. */
+  reviewNote?: string;
   sections: PolicySection[];
 };
-
-const draft = "draft-legal-review" as const;
 
 export const policies: Policy[] = [
   {
@@ -22,7 +24,10 @@ export const policies: Policy[] = [
     summary:
       "What personal data BBVF collects through this website, why, how long it is kept and how to exercise your rights under Kenya's Data Protection Act, 2019.",
     updated: "2026-11-21",
-    status: draft,
+    status: "published",
+    publishedOn: "2026-12-02",
+    reviewNote:
+      "Published for transparency. This document describes what the site actually does, but it has not yet been reviewed by Kenyan counsel.",
     sections: [
       {
         heading: "Who is responsible for your data",
@@ -84,7 +89,10 @@ export const policies: Policy[] = [
     summary:
       "This site is designed to work without advertising or analytics cookies. Here is exactly what is stored and why.",
     updated: "2026-11-21",
-    status: draft,
+    status: "published",
+    publishedOn: "2026-12-02",
+    reviewNote:
+      "Published for transparency. This document describes what the site actually does, but it has not yet been reviewed by Kenyan counsel.",
     sections: [
       {
         heading: "What we use today",
@@ -112,7 +120,10 @@ export const policies: Policy[] = [
     summary:
       "The basis on which you may use this website, and the limits of the information published on it.",
     updated: "2026-11-21",
-    status: draft,
+    status: "published",
+    publishedOn: "2026-12-02",
+    reviewNote:
+      "Published for transparency. This document describes what the site actually does, but it has not yet been reviewed by Kenyan counsel.",
     sections: [
       {
         heading: "Using this site",
@@ -197,12 +208,17 @@ export const policies: Policy[] = [
     summary:
       "How giving works, what is and is not live, refunds, receipts and the promises we will not make.",
     updated: "2026-11-21",
-    status: draft,
+    status: "published",
+    publishedOn: "2026-12-02",
+    reviewNote:
+      "Published for transparency. This document describes what the site actually does, but it has not yet been reviewed by Kenyan counsel.",
     sections: [
       {
         heading: "Current giving routes",
         paragraphs: [
-          "The giving route currently published is BBVF's campaign profile on Our Jamii, which accepts M-Pesa. Card, bank transfer and recurring giving are not yet live on this website. We do not display bank or paybill details until the account has been verified as belonging to BBVF.",
+          "The giving route live today is BBVF's campaign profile on Our Jamii, which accepts M-Pesa and issues its own receipt.",
+          "Direct card payment, bank transfer, PayPal and BBVF's own M-Pesa paybill are being prepared. None of them is live on this website until the provider account, settlement currency, refund procedure and reconciliation are in place and tested. The donate page labels each route as available or pending, and the label is read from the server, not written by hand.",
+          "We do not display bank, paybill or PayPal details until the account has been verified as belonging to BBVF. A payment is never described as successful because a browser reached a thank-you page; only a verified provider confirmation counts.",
         ],
       },
       {
@@ -243,7 +259,10 @@ export const policies: Policy[] = [
     summary:
       "How BBVF decides whether a photograph, name or story may be published, and how a person can withdraw consent.",
     updated: "2026-11-21",
-    status: draft,
+    status: "published",
+    publishedOn: "2026-12-02",
+    reviewNote:
+      "Published for transparency. This document describes what the site actually does, but it has not yet been reviewed by Kenyan counsel.",
     sections: [
       {
         heading: "Consent is a record, not a conversation",
@@ -281,7 +300,10 @@ export const policies: Policy[] = [
     summary:
       "How long different categories of data are kept, and what happens at the end of the retention period.",
     updated: "2026-11-21",
-    status: draft,
+    status: "published",
+    publishedOn: "2026-12-02",
+    reviewNote:
+      "Published for transparency. This document describes what the site actually does, but it has not yet been reviewed by Kenyan counsel.",
     sections: [
       {
         heading: "Schedule",
@@ -310,6 +332,161 @@ export const policies: Policy[] = [
     ],
   },
 ];
+
+const safeguardingDraftNote =
+  "Draft published for consultation. BBVF's board has not yet adopted this policy and Kenyan counsel has not reviewed it. The reporting route it describes is the one this website actually operates today.";
+
+policies.push(
+  {
+    slug: "safeguarding",
+    title: "Safeguarding policy",
+    summary:
+      "How BBVF prevents harm to children, older persons, persons with disabilities and veterans, how a concern is raised and what happens after it is recorded. Draft for board adoption and legal review.",
+    updated: "2026-12-03",
+    status: "draft-legal-review",
+    reviewNote: safeguardingDraftNote,
+    sections: [
+      {
+        heading: "Purpose and scope",
+        paragraphs: [
+          "This policy applies to everyone who acts for BBVF: board members, staff, volunteers, interns, contractors and partners delivering work with BBVF. It covers children under 18, older persons, persons with disabilities, amputee veterans and anyone else made vulnerable by their circumstances.",
+          "It sits alongside the child protection policy and the media consent policy. Where two documents appear to conflict, the interpretation that better protects the person at risk applies.",
+        ],
+      },
+      {
+        heading: "Our commitments",
+        list: [
+          "The safety and dignity of the person come before the reputation of the organisation.",
+          "Harm and the risk of harm are treated as reportable, including harm caused by someone inside BBVF.",
+          "No image, name or story of an identifiable person is published without a recorded consent and safeguarding approval.",
+          "A person may ask for an image or story to be removed at any time, without having to justify the request.",
+          "No one is penalised for raising a concern in good faith, even if it later proves unfounded.",
+        ],
+      },
+      {
+        heading: "Who is responsible",
+        paragraphs: [
+          "BBVF appoints a named safeguarding reviewer with authority to act on a concern and to report it outside the organisation where necessary. The reviewer's name and a monitored contact route will be published on this page once the board confirms the appointment; until then, reports go through the safeguarding form and are routed to the reviewer role, not to a general inbox.",
+          "The board is responsible for adopting this policy, reviewing it at least annually and ensuring that the reviewer has the time and authority to act.",
+        ],
+      },
+      {
+        heading: "How to raise a concern",
+        list: [
+          "Use the safeguarding form on this website. It records the concern separately from general enquiries and issues a reference.",
+          "If the form cannot send, email the same details with 'Safeguarding' in the subject line, or call the published number. A call is only logged as a report when someone answers it, so follow up in writing.",
+          "If someone is in immediate danger, contact the Kenyan emergency services first (999 or 112). This website is not an emergency response channel.",
+          "Anonymous reports are accepted. They may limit what BBVF can verify or do, but they are still recorded and assessed.",
+        ],
+      },
+      {
+        heading: "What happens after a concern is raised",
+        paragraphs: [
+          "The reviewer records the concern with a reference, assesses immediate risk, and decides whether a statutory authority, a partner organisation or a family member must be informed. Where the concern involves BBVF activity or a partner home, the relevant leadership is told on a need-to-know basis only.",
+          "BBVF does not conduct its own criminal investigation. Where an allegation may amount to a crime, the reviewer's role is to preserve records and cooperate with the appropriate authority, not to establish guilt internally.",
+          "The outcome and the action taken are recorded. The person who raised the concern is told what can be shared, within the limits of confidentiality and the law.",
+        ],
+      },
+      {
+        heading: "Confidentiality and information sharing",
+        paragraphs: [
+          "Safeguarding records are stored separately from general enquiries and are visible only to the reviewer and, where necessary, the appropriate authorities. BBVF does not promise absolute confidentiality where a person is at risk or where disclosure is required by law, and says so before a report is made.",
+          "Safeguarding reports are never used in fundraising content and are never sent to a third-party AI service.",
+        ],
+      },
+      {
+        heading: "Partners, volunteers and safer recruitment",
+        paragraphs: [
+          "Partners and volunteers working directly with beneficiaries are expected to accept this policy in writing before contact begins. BBVF intends to apply identity checks, references and, where the role involves unsupervised contact with children, a certificate of good conduct before appointment.",
+          "Because this section describes a standard BBVF is still putting in place, it is part of what the board must confirm before adoption. Until then, BBVF does not claim that every volunteer has completed vetting.",
+        ],
+      },
+      {
+        heading: "Media, storytelling and takedown",
+        paragraphs: [
+          "Consent for a photograph, name or story is recorded separately from consent to receive support, and may be withdrawn at any time. Removal requests are acted on promptly and confirmed in writing. The media consent policy sets out what BBVF will not publish, including home addresses, school schedules and unnecessary medical detail.",
+        ],
+      },
+      {
+        heading: "Adoption and review",
+        paragraphs: [
+          "This is a draft. It becomes BBVF policy only when the board adopts it and the adoption date is recorded here. It will be reviewed at least annually and after any serious incident, and the review date will be published on this page.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "child-protection",
+    title: "Child protection policy",
+    summary:
+      "How BBVF safeguards children it meets through programmes, partner homes and school support, including disclosure handling, escalation and the use of photographs. Draft for board adoption and legal review.",
+    updated: "2026-12-03",
+    status: "draft-legal-review",
+    reviewNote: safeguardingDraftNote,
+    sections: [
+      {
+        heading: "Scope",
+        paragraphs: [
+          "This policy applies to every child under 18 who comes into contact with BBVF, whether through a partner children's home, a school-support programme, a care outreach, an event or a photograph. It applies to board members, staff, volunteers, interns, contractors and partner organisations.",
+        ],
+      },
+      {
+        heading: "Principles",
+        list: [
+          "The best interests of the child guide every decision, including decisions about publicity and fundraising.",
+          "Children have a right to be heard and to have their account taken seriously.",
+          "BBVF does not investigate allegations itself and does not ask a child to repeat an account unnecessarily.",
+          "No child is asked to perform gratitude, distress or poverty for a photograph, video or campaign.",
+          "A child's safety is never traded for a donor's preference or a partner's convenience.",
+        ],
+      },
+      {
+        heading: "What counts as a concern",
+        paragraphs: [
+          "A concern is any reasonable belief that a child has been harmed or is at risk of harm. This includes physical, emotional and sexual abuse, neglect, exploitation, online harm, and harmful practices such as female genital mutilation and child marriage. It also includes a concern about the behaviour of an adult towards a child, including someone acting for BBVF.",
+          "A concern does not have to be proven, and does not have to be witnessed first-hand. Suspicion is enough to report.",
+        ],
+      },
+      {
+        heading: "Responding to a disclosure",
+        list: [
+          "Listen calmly and without leading questions. Do not promise secrecy; explain that you must tell someone who can help.",
+          "Do not interview the child, ask for repeated detail, or confront the person accused.",
+          "Record what was said in the child's own words as soon as possible, with the date, time and who was present.",
+          "Record the concern through the safeguarding form the same day, and tell the safeguarding reviewer directly if the risk is immediate.",
+          "If a child is in immediate danger, contact the Kenyan emergency services first (999 or 112).",
+        ],
+      },
+      {
+        heading: "Escalation",
+        paragraphs: [
+          "The safeguarding reviewer assesses the concern and decides whether to involve the statutory child protection authorities, the police, a partner home's management or a child's guardian. Where a criminal offence may have been committed, the matter is referred to the appropriate authority and BBVF preserves its records rather than conducting its own inquiry.",
+          "A concern about a member of staff, a volunteer or a partner is treated exactly like any other concern. The person concerned is not given advance notice of a referral where that would place a child at risk or undermine an investigation.",
+        ],
+      },
+      {
+        heading: "Consent, confidentiality and records",
+        paragraphs: [
+          "A child's guardian may give consent for support and for media use, but guardian consent does not override the child's own wishes where the child is old enough to express them. Where consent for support and consent for publicity are both sought, they are recorded separately, and refusing publicity never affects access to support.",
+          "Records are restricted to the safeguarding reviewer and, where necessary, the authorities. They are retained only as long as the concern and any legal obligation require, and are reviewed at least annually.",
+        ],
+      },
+      {
+        heading: "Photographs and stories of children",
+        paragraphs: [
+          "No identifiable child is published without a recorded guardian consent and approval by the safeguarding reviewer. BBVF does not publish a child's full name alongside their image, their school, their home area or identifying medical detail. Where an image is used, the caption says who supplied it and whether consent is recorded; where consent is still being reviewed, the page says so.",
+          "A child, guardian or partner home may ask for an image to be removed at any time. BBVF removes it promptly and confirms what was done, without requiring an explanation.",
+        ],
+      },
+      {
+        heading: "Adoption and review",
+        paragraphs: [
+          "This is a draft. It becomes BBVF policy only when the board adopts it and the adoption date is recorded here. It will be reviewed at least annually, and after any serious incident, with the review date published on this page.",
+        ],
+      },
+    ],
+  },
+);
 
 export function getPolicy(slug: string): Policy | undefined {
   return policies.find((p) => p.slug === slug);

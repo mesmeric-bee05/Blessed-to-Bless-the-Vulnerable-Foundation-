@@ -126,11 +126,11 @@ export const campaigns: Campaign[] = [
     beneficiaryGroup: "Vulnerable school-age children",
     status: "active",
     summary:
-      "School supplies, uniforms, learning materials and retention support so that vulnerable children return to school with confidence.",
+      "School supplies, uniforms, learning materials and retention support so that vulnerable children return to school with confidence. BBVF aims to support 200 vulnerable children across Nairobi and Murang'a counties.",
     story: [
       "A uniform, a pair of shoes and a set of exercise books can decide whether a child stays in school. For families already stretched by rent and food, these costs are often the first to go.",
-      "The 2027 Back-to-School Fund Drive supplies the specific items each learner is missing, delivered with the involvement of families and care homes, and followed up with visits to check that the child has settled back into class.",
-      "BBVF is raising funds and collecting in-kind supplies ahead of the 2027 school year. Itemised unit costs will be published only once BBVF has approved and reconciled them.",
+      "The 2027 Back-to-School Fund Drive aims to support 200 genuinely vulnerable children across Nairobi and Murang'a counties, with a broader education commitment to support 200 vulnerable children between 2027 and 2029. The drive supplies the specific items each learner is missing \u2014 fees where applicable, uniforms and shoes, bags, exercise books, textbooks and other assessed needs \u2014 delivered with the involvement of families and care homes and followed up with visits to check that the child has settled back into class.",
+      "BBVF is raising funds and collecting in-kind supplies ahead of the 2027 school year. The 200-child figure is a target, not a result: nothing here suggests the target has already been met. Itemised unit costs will be published only once BBVF has approved and reconciled them.",
     ],
     target: 43_000_000,
     received: 0,
@@ -140,9 +140,10 @@ export const campaigns: Campaign[] = [
     reportNote:
       "Received amount and supporter count are as displayed on the public campaign page at the time of review.",
     whatItFunds: [
-      "School uniforms, shoes and bags",
-      "Exercise books and writing materials",
-      "Mattresses, blankets and bedding for care homes",
+      "School fees and related educational expenses, where applicable",
+      "School uniforms and shoes",
+      "School bags, exercise books and stationery",
+      "Textbooks and other learning materials",
       "Home visits and school-retention follow-up",
     ],
     externalUrl:
@@ -150,6 +151,9 @@ export const campaigns: Campaign[] = [
     priority: 4,
   },
 ];
+
+/** The homepage and campaign listing lead with the 2027 Back-to-School drive. */
+export const featuredCampaignSlug = "give-a-child-a-chance";
 
 export const campaignTotals = {
   target: campaigns.reduce((sum, c) => sum + (c.target ?? 0), 0),

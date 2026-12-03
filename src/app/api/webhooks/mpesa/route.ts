@@ -29,7 +29,35 @@ function accepted() {
   return NextResponse.json({ ResultCode: 0, ResultDesc: "Accepted" }, { status: 200 });
 }
 
+/** Safaricom callbacks are small; anything larger is not a callback. */
+const MAX_BODY_BYTES = 32_000;
+
+/**
+ * Optional Safaricom IP allowlist. Set MPESA_ALLOWED_IPS to a comma-separated
+ * list once Safaricom has confirmed the source addresses for the shortcode.
+ * Left unset, the handler still refuses to credit anything without a successful
+ * server-to-server query, so this is depth, not the only defence.
+ */
+function sourceAllowed(request: Request): boolean {
+  const allowed = (process.env.MPESA_ALLOWED_IPS ?? "")
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  if (allowed.length === 0) return true;
+  const forwarded = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for") ?? "";
+  const ip = forwarded.split(",")[0]?.trim() ?? "";
+  return allowed.includes(ip);
+}
+
 export async function POST(request: Request) {
+  const declared = Number(request.headers.get("content-length") ?? "0");
+  if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) {
+    return NextResponse.json({ ResultCode: 1, ResultDesc: "Rejected" }, { status: 413 });
+  }
+  if (!sourceAllowed(request)) {
+    return NextResponse.json({ ResultCode: 1, ResultDesc: "Rejected" }, { status: 403 });
+  }
+
   let body: DarajaCallback;
   try {
     body = (await request.json()) as DarajaCallback;

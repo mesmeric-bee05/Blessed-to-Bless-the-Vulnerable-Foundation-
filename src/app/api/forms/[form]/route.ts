@@ -8,6 +8,7 @@ import {
 } from "@/lib/forms";
 import { insertRow, isSupabaseConfigured } from "@/lib/supabase";
 import { clientIp, hashIp, isSameOriginRequest } from "@/lib/request";
+import { site } from "@/content/site";
 import { rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
@@ -141,11 +142,18 @@ export async function POST(
     console.error(
       `[forms] ${form} submission rejected: SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not configured`,
     );
+    // A safeguarding report must always have a second route. Saying only
+    // "try again later" would lose a concern about a child's safety.
+    const fallback =
+      form === "safeguarding"
+        ? ` Your report has not been saved. Please email it to ${site.contact.email} now, and call 999 or 112 if someone is in immediate danger.`
+        : ` Please email ${site.contact.email} instead.`;
     return noStore(
       {
         ok: false,
         error:
-          "Our secure intake store is not connected in this environment, so your message was not saved. Please try again later, or contact us using the details on the contact page once they are published.",
+          "Our secure intake store is not connected at the moment, so your message was not saved." +
+          fallback,
       },
       503,
     );
@@ -156,37 +164,67 @@ export async function POST(
   const now = new Date().toISOString();
   const config = formConfig[form];
 
+  // PostgREST rejects a payload key that is not a column on the target table,
+  // so every form gets exactly the columns its own table declares. Sending one
+  // shared shape here silently broke every message form on the live site.
+  const values: Record<string, unknown> =
+    config.table === "newsletter_subscribers"
+      ? { email: data.email ?? null }
+      : {
+          full_name: data.fullName ?? null,
+          email: data.email ?? null,
+          phone: data.phone ?? null,
+          message: data.message ?? null,
+          ...(config.table === "contact_submissions"
+            ? {
+                organisation: data.organisation ?? null,
+                topic: data.topic ?? null,
+              }
+            : config.table === "volunteer_applications"
+              ? { topic: data.topic ?? null }
+              : config.table === "partnership_inquiries"
+                ? { organisation: data.organisation ?? null }
+                : config.table === "institutional_inquiries"
+                  ? {
+                      organisation: data.organisation ?? null,
+                      amount_band: data.amountBand || "Not specified",
+                    }
+                  : config.table === "donation_intents"
+                    ? {
+                        amount_band: data.amountBand || "Not specified",
+                        payment_method: data.method || "Not specified",
+                      }
+                    : {}),
+        };
+
   const row: Record<string, unknown> = {
-    reference: ref,
     source_page: data.sourcePage ?? null,
     policy_version: data.policyVersion ?? "2026-11-21",
     ip_hash: hashIp(ip),
-    user_agent: (request.headers.get("user-agent") ?? "").slice(0, 300),
     consent: data.consent === true,
     consent_at: data.consent === true ? now : null,
+    ...values,
   };
 
-  if (config.messageColumn) {
-    row.full_name = data.fullName ?? null;
-    row.email = data.email ?? null;
-    row.phone = data.phone ?? null;
-    row.organisation = data.organisation ?? null;
-    row.message = data.message ?? null;
-    row.topic = data.topic ?? null;
-    row.amount_band = data.amountBand ?? null;
-    row.payment_method = data.method ?? null;
-  } else {
-    row.email = data.email ?? null;
+  // The newsletter list has no intake reference or user-agent column.
+  if (config.table !== "newsletter_subscribers") {
+    row.reference = ref;
+    row.user_agent = (request.headers.get("user-agent") ?? "").slice(0, 300);
   }
 
   const inserted = await insertRow(config.table, row);
   if (!inserted.ok) {
-    console.error(`[forms] ${form} insert failed: ${inserted.reason}`);
+    // Status only: never log the response body, which can echo submitted data.
+    console.error(
+      `[forms] ${form} insert failed: ${inserted.reason}${
+        inserted.status ? ` (HTTP ${inserted.status})` : ""
+      }`,
+    );
     return noStore(
       {
         ok: false,
         error:
-          "We could not record your message just now. Please try again in a few minutes.",
+          `We could not record your message just now. Please try again in a few minutes, or email ${site.contact.email}${form === "safeguarding" ? " — and call 999 or 112 if someone is in immediate danger" : ""}.`,
       },
       502,
     );

@@ -92,7 +92,18 @@ export async function POST(request: Request) {
   }
 
   try {
-    if (event.type === "checkout.session.completed") {
+    if (
+      event.type === "checkout.session.completed" ||
+      event.type === "checkout.session.async_payment_succeeded"
+    ) {
+      // Only a paid session may credit a donation. `completed` can fire while an
+      // asynchronous method is still processing; `payment_status` is the arbiter.
+      if (text(object.payment_status) !== "paid") {
+        await dbUpdate("donations", `id=${eq(donation.id)}`, {
+          notes: `Stripe ${event.type} received with payment_status=${text(object.payment_status) || "unknown"}`,
+        });
+        return NextResponse.json({ received: true }, { status: 200 });
+      }
       const amountTotal = Number(object.amount_total ?? 0);
       const expected = Math.round(Number(donation.amount) * 100);
       if (!Number.isFinite(amountTotal) || amountTotal !== expected) {

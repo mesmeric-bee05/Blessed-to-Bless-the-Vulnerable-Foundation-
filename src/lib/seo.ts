@@ -5,6 +5,22 @@ import type { Campaign } from "@/content/campaigns";
 import type { Story } from "@/content/stories";
 import type { Faq } from "@/content/faqs";
 
+/**
+ * A document title is rendered as `<title>` plus the layout template's
+ * " — BBVF", so the room left for the title itself is about 55 characters.
+ * A longer story or campaign title is trimmed at a word boundary rather than
+ * being cut mid-word by the browser or ignored by a search result.
+ */
+const TITLE_ROOM = 55;
+
+function trimTitle(title: string): string {
+  if (title.length <= TITLE_ROOM) return title;
+  const cut = title.slice(0, TITLE_ROOM - 1);
+  const boundary = cut.lastIndexOf(" ");
+  const kept = boundary > 25 ? cut.slice(0, boundary) : cut;
+  return `${kept.replace(/[\s—–,:;.]+$/, "")}…`;
+}
+
 export function pageMetadata(input: {
   title: string;
   description: string;
@@ -14,11 +30,15 @@ export function pageMetadata(input: {
   noindex?: boolean;
 }): Metadata {
   const url = absoluteUrl(input.path);
+  const shortTitle = trimTitle(input.title);
   const fullTitle =
-    input.path === "/" ? input.title : `${input.title} — ${site.shortName}`;
+    input.path === "/" ? input.title : `${shortTitle} — ${site.shortName}`;
 
   return {
-    title: fullTitle,
+    // The root layout's title template appends "— BBVF", so a page title that
+    // already carried the suffix rendered as "… — BBVF — BBVF". The bare title
+    // is used here and the full form only where a template does not apply.
+    title: shortTitle,
     description: input.description,
     alternates: { canonical: url },
     robots: input.noindex
@@ -64,6 +84,18 @@ export function organizationSchema() {
       addressLocality: "Nairobi",
       addressCountry: "KE",
     },
+    ...(site.contact.phone
+      ? {
+          telephone: site.contact.phone,
+          contactPoint: [
+            {
+              "@type": "ContactPoint",
+              telephone: site.contact.phone,
+              contactType: "customer service",
+            },
+          ],
+        }
+      : {}),
     knowsAbout: [
       "Children's education support",
       "Elderly care",

@@ -8,6 +8,7 @@ import { PendingNote } from "@/components/ui/PendingNote";
 import { pageMetadata, breadcrumbSchema } from "@/lib/seo";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { site } from "@/content/site";
+import { paymentRails } from "@/lib/payments";
 import {
   ArrowUpRight,
   ExternalLink,
@@ -28,7 +29,17 @@ const crumbs = [
   { name: "Donate", path: "/donate" },
 ];
 
+/**
+ * Rendered per request, not prerendered: the availability of each payment rail
+ * is read from the server environment at runtime, so the page cannot promise a
+ * route that is not connected — or keep calling a live route "pending" — until
+ * the build is redeployed.
+ */
+export const dynamic = "force-dynamic";
+
 export default function DonatePage() {
+  const rails = paymentRails();
+
   return (
     <>
       <div className="wrap pt-6">
@@ -40,16 +51,17 @@ export default function DonatePage() {
         intro={
           <p>
             BBVF publishes the campaign, the target and the amount displayed as
-            received. Today, the giving route published is BBVF&rsquo;s Our Jamii
-            profile, which accepts M-Pesa. Card, bank and recurring giving are not
-            live yet — we will not take a payment we cannot reconcile.
+            received. Giving starts by choosing which of the four campaigns you
+            want to support, so read the steps below before you press anything.
+            Card, bank, PayPal and recurring giving follow only once each can be
+            reconciled, and every one of them stays labelled pending until then.
           </p>
         }
         meta={
           <>
-            <span>M-Pesa available now</span>
-            <span>Card & bank pending</span>
-            <span>No card data collected here</span>
+            <span>M-Pesa: {rails.mpesa ? "direct, live" : "via Our Jamii"}</span>
+            <span>Card: {rails.card ? "available" : "pending"}</span>
+            <span>Bank &amp; PayPal: pending</span>
           </>
         }
       >
@@ -71,6 +83,26 @@ export default function DonatePage() {
             <ArrowUpRight className="h-4 w-4" />
           </Link>
         </div>
+        <div className="mt-6 max-w-2xl rounded-2xl border border-ink/15 bg-paper/80 p-5">
+          <p className="text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-ink/70">
+            What happens after you press the button
+          </p>
+          <ol className="mt-3 space-y-2.5">
+            {[
+              "Our Jamii opens in a new tab, on BBVF's public profile. It is a separate website.",
+              "Open “Campaigns” on that page and choose the appeal you want — there are four, and the page may open on one of them by default.",
+              "Enter the amount there and approve the M-Pesa prompt on your own phone. The PIN is typed on the phone, never on a website.",
+              "Keep the confirmation SMS and the receipt from Our Jamii. This page stays open so you can come straight back.",
+            ].map((line, index) => (
+              <li key={line} className="flex gap-3 text-xs leading-relaxed text-ink/75">
+                <span className="mt-px inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-clay/40 font-display text-[0.62rem] text-clay">
+                  {index + 1}
+                </span>
+                {line}
+              </li>
+            ))}
+          </ol>
+        </div>
       </PageHero>
 
       <section className="section">
@@ -91,15 +123,19 @@ export default function DonatePage() {
                 </h2>
                 <p className="mt-2 flex-1 text-sm leading-relaxed text-ink/70">
                   Choose a campaign on BBVF&rsquo;s public profile and give by
-                  M-Pesa. The platform issues the receipt.
+                  M-Pesa. The platform issues the receipt. It opens in a new tab
+                  on a separate website.{" "}
+                  {rails.mpesa
+                    ? "You can also give directly below, with the prompt sent to your phone from BBVF's own M-Pesa number."
+                    : "BBVF's own M-Pesa number is not connected to this site yet, so Our Jamii is the route to use today."}
                 </p>
                 <a
                   href={site.externalProfile.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-5 inline-flex items-center justify-between rounded-full bg-ink px-5 py-3 text-xs font-semibold text-bone hover:bg-ink-3"
+                  className="mt-5 inline-flex min-h-[44px] items-center justify-between gap-3 rounded-full bg-clay px-5 text-sm font-semibold text-paper hover:bg-clay-dark"
                 >
-                  Open Our Jamii profile
+                  Continue to Our Jamii
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               </div>
@@ -111,25 +147,75 @@ export default function DonatePage() {
                   <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-ochre/15 text-clay">
                     <Lock className="h-5 w-5" />
                   </span>
-                  <span className="rounded-full border border-ochre/50 bg-ochre/[0.12] px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-ink/70">
-                    Pending
+                  <span
+                    className={`rounded-full border px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-ink/70 ${
+                      rails.card
+                        ? "border-sage/40 bg-sage/[0.10]"
+                        : "border-ochre/50 bg-ochre/[0.12]"
+                    }`}
+                  >
+                    {rails.card ? "Available" : "Pending"}
                   </span>
                 </div>
                 <h2 className="mt-5 font-display text-2xl text-ink">
-                  Card, bank & recurring
+                  Card, bank & PayPal
                 </h2>
-                <p className="mt-2 flex-1 text-sm leading-relaxed text-ink/70">
-                  Requires a verified merchant account, settlement currency,
-                  refunds and reconciliation. Not yet live — register interest and
-                  we will tell you when it is tested.
+                <p className="mt-2 text-sm leading-relaxed text-ink/70">
+                  {rails.card
+                    ? "Give by international card through Stripe's hosted checkout. Your card details are entered on Stripe, never on a BBVF server, and the gift is credited only after Stripe's signed confirmation."
+                    : "Each route below needs a verified account, settlement currency, refunds and reconciliation before it can take money. None is live yet — register interest and we will tell you when it is tested."}
                 </p>
-                <Link
-                  href="#notify"
-                  className="mt-5 inline-flex items-center justify-between rounded-full border border-ink/20 px-5 py-3 text-xs font-semibold text-ink hover:border-ink/40"
-                >
-                  Register interest
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </Link>
+                <ul className="mt-4 flex-1 space-y-2 border-t border-ink/10 pt-4">
+                  {[
+                    {
+                      label: "Card",
+                      detail: "Stripe hosted checkout — card details never reach BBVF",
+                      live: rails.card,
+                    },
+                    {
+                      label: "Bank transfer",
+                      detail: "Account details published only after verification",
+                      live: false,
+                    },
+                    {
+                      label: "PayPal",
+                      detail: "Requires a verified BBVF business account",
+                      live: false,
+                    },
+                  ].map((rail) => (
+                    <li
+                      key={rail.label}
+                      className="flex items-start justify-between gap-3 text-xs leading-relaxed text-ink/70"
+                    >
+                      <span>
+                        <span className="font-semibold text-ink">
+                          {rail.label}
+                        </span>
+                        <span className="block text-ink/60">{rail.detail}</span>
+                      </span>
+                      <span className="shrink-0 rounded-full border border-ink/15 px-2 py-0.5 text-[0.55rem] font-semibold uppercase tracking-[0.1em] text-ink/60">
+                        {rail.live ? "Live" : "Pending"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                {rails.card ? (
+                  <Link
+                    href="/donate/checkout?method=card"
+                    className="mt-5 inline-flex items-center justify-between rounded-full bg-clay px-5 py-3 text-xs font-semibold text-paper hover:bg-clay-dark"
+                  >
+                    Give by card
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </Link>
+                ) : (
+                  <Link
+                    href="#notify"
+                    className="mt-5 inline-flex items-center justify-between rounded-full border border-ink/20 px-5 py-3 text-xs font-semibold text-ink hover:border-ink/40"
+                  >
+                    Register interest
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </Link>
+                )}
               </div>
             </Reveal>
 
@@ -269,7 +355,10 @@ export default function DonatePage() {
           </div>
 
           <p className="mt-6 text-xs leading-relaxed text-ink/65">
-            Read the{" "}
+            <Link href="/donate/status" className="text-clay underline underline-offset-2">
+              Each route&rsquo;s current status
+            </Link>{" "}
+            is published on its own page. Read the{" "}
             <Link href="/policies/donations" className="text-clay underline underline-offset-2">
               donation terms
             </Link>

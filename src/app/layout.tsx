@@ -23,7 +23,8 @@ const fraunces = Fraunces({
 export const metadata: Metadata = {
   metadataBase: new URL(absoluteUrl("/")),
   title: {
-    default: `${site.name} — Dignity, care and opportunity in Nairobi`,
+    // Kept under ~65 characters so a search result shows the whole line.
+    default: "BBVF — children, elders and disability support in Nairobi",
     template: `%s — ${site.shortName}`,
   },
   description: site.description,
@@ -42,21 +43,23 @@ export const metadata: Metadata = {
     locale: "en_KE",
     url: absoluteUrl("/"),
     siteName: site.name,
-    title: `${site.name} — Dignity, care and opportunity in Nairobi`,
+    title: "BBVF — children, elders and disability support in Nairobi",
     description: site.description,
-    images: [{ url: "/og.jpg", width: 1248, height: 832, alt: site.name }],
+    images: [{ url: "/og-brand.jpg", width: 1200, height: 630, alt: site.name }],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${site.name} — Dignity, care and opportunity in Nairobi`,
+    title: "BBVF — children, elders and disability support in Nairobi",
     description: site.description,
-    images: ["/og.jpg"],
+    images: ["/og-brand.jpg"],
   },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  // Keep content clear of the notch and home indicator on modern phones.
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f6f1e6" },
     { media: "(prefers-color-scheme: dark)", color: "#0c1a15" },

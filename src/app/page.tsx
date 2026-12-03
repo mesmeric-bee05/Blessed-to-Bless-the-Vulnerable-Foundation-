@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { HeroOrbit } from "@/components/motion/HeroOrbit";
+import { HeroFrame } from "@/components/home/HeroFrame";
+import { ServicesShowcase } from "@/components/home/ServicesShowcase";
+import { FieldFilm } from "@/components/home/FieldFilm";
 import { Reveal } from "@/components/motion/Reveal";
 import { TiltCard } from "@/components/motion/TiltCard";
 import { ProgramCard } from "@/components/cards/ProgramCard";
@@ -13,6 +15,8 @@ import {
   getPublicStories,
 } from "@/lib/cms-content";
 import { impact } from "@/content/impact";
+import { featuredCampaignSlug } from "@/content/campaigns";
+import { artBySlug, type ServiceArt } from "@/content/service-art";
 import { site } from "@/content/site";
 import { formatDate } from "@/lib/format";
 import {
@@ -46,15 +50,95 @@ const getInvolved = [
   },
 ];
 
+const heroFrames = [
+  {
+    id: "wheelchair-donation",
+    src: "/photos/bbvf-wheelchairs.jpg",
+    width: 900,
+    height: 1200,
+    alt: "Photograph of three children seated in new wheelchairs in a paved garden, with two adults standing beside them.",
+    kicker: "Wheelchairs handed over",
+    action:
+      "A chair sized to the child who needs it, handed to the people caring for them.",
+    href: "/programs/disability-inclusion",
+    kind: "photograph" as const,
+    credit: "bbvf" as const,
+    // Three children are identifiable. BBVF supplied the photograph but not the
+    // guardian consent records, so the label says so rather than implying a
+    // clearance we cannot show.
+    note: "consent review",
+  },
+  {
+    id: "elderly-home-delivery",
+    src: "/photos/bbvf-elderly-delivery.jpg",
+    width: 1200,
+    height: 900,
+    alt: "Photograph of mattresses, food, toiletries and household supplies stacked on a paved courtyard beside staff and volunteers at an elderly people's home.",
+    kicker: "Supplies agreed with the home",
+    action: "Food, bedding and hygiene items delivered against the home's own list.",
+    href: "/programs/elderly-care",
+    kind: "photograph" as const,
+    credit: "bbvf" as const,
+  },
+  {
+    id: "sheep-rearing",
+    src: "/photos/bbvf-sheep-rearing.jpg",
+    width: 900,
+    height: 1200,
+    alt: "Photograph of three sheep tethered in a paved yard beside a hedge.",
+    kicker: "Income that funds the work",
+    action:
+      "The Foundation's own sheep-rearing project — income ploughed back into its public benefit work.",
+    href: "/about",
+    kind: "photograph" as const,
+    credit: "bbvf" as const,
+  },
+];
+
 export default async function HomePage() {
   const [programs, campaigns, stories] = await Promise.all([
     getPublicPrograms(),
     getPublicCampaigns(),
     getPublicStories(),
   ]);
-  const featuredCampaign = campaigns[0]!;
-  const otherCampaigns = campaigns.slice(1);
+  // The client brief names the 2027 Back-to-School drive as the homepage's
+  // featured appeal, so it is selected by slug rather than by array position.
+  const featuredCampaign =
+    campaigns.find((campaign) => campaign.slug === featuredCampaignSlug) ??
+    campaigns[0]!;
+  const otherCampaigns = campaigns.filter(
+    (campaign) => campaign.slug !== featuredCampaign.slug,
+  );
   const featuredStory = stories[0]!;
+  // A field film appears only when BBVF supplies both the clip and its caption
+  // file. Until then the band shows BBVF's own photograph, which is honest and
+  // costs a phone nothing extra.
+  const film = process.env.NEXT_PUBLIC_BBVF_FIELD_FILM
+    ? {
+        src: process.env.NEXT_PUBLIC_BBVF_FIELD_FILM,
+        captions: process.env.NEXT_PUBLIC_BBVF_FIELD_FILM_CAPTIONS ?? null,
+        poster: process.env.NEXT_PUBLIC_BBVF_FIELD_FILM_POSTER ?? null,
+        transcriptHref: process.env.NEXT_PUBLIC_BBVF_FIELD_FILM_TRANSCRIPT ?? null,
+        durationLabel: process.env.NEXT_PUBLIC_BBVF_FIELD_FILM_DURATION ?? null,
+      }
+    : null;
+
+  const services = programs
+    .map((program) => ({ program, art: artBySlug[program.slug] }))
+    .filter(
+      (
+        row,
+      ): row is { program: (typeof programs)[number]; art: ServiceArt } =>
+        Boolean(row.art),
+    )
+    .map(({ program, art }) => ({
+      slug: program.slug,
+      title: program.title,
+      summary: program.summary,
+      beneficiaryGroup: program.beneficiaryGroup,
+      href: `/programs/${program.slug}`,
+      art,
+    }));
 
   return (
     <>
@@ -79,6 +163,10 @@ export default async function HomePage() {
               <span className="mt-1 block text-ochre">It is a foundation.</span>
             </h1>
 
+            <p className="mt-5 font-display text-lg italic leading-snug text-bone/80 md:text-xl">
+              {site.tagline}
+            </p>
+
             <p className="mt-6 max-w-xl text-[1.02rem] leading-relaxed text-bone/70 md:text-lg">
               BBVF supports vulnerable children, older persons, persons with
               disabilities and amputee veterans across Nairobi — with school
@@ -89,21 +177,41 @@ export default async function HomePage() {
             <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Link
                 href="/donate"
+                prefetch={false}
                 className="group inline-flex items-center justify-center gap-2 rounded-full bg-clay px-7 py-4 text-sm font-semibold text-paper transition-all duration-300 hover:bg-clay-dark hover:shadow-[0_16px_40px_-18px_rgba(169,74,46,0.9)]"
               >
-                Donate or pledge support
+                Support our work
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </Link>
               <Link
-                href="/programs"
+                href="/about"
+                prefetch={false}
                 className="group inline-flex items-center justify-center gap-2 rounded-full border border-bone/25 px-7 py-4 text-sm font-semibold text-bone transition-colors hover:border-bone/60 hover:bg-bone/[0.06]"
               >
-                Explore our programmes
+                Learn about us
                 <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </Link>
             </div>
 
-            <dl className="mt-11 grid max-w-lg grid-cols-3 gap-4 border-t border-bone/15 pt-6">
+            <ul className="mt-7 flex flex-wrap gap-2">
+              {programs.map((program) => (
+                <li key={program.slug}>
+                  <Link
+                    href={`/programs/${program.slug}`}
+                    prefetch={false}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-bone/20 bg-bone/[0.04] px-3 py-1.5 text-[0.68rem] font-medium text-bone/75 transition-colors hover:border-ochre/60 hover:text-ochre"
+                  >
+                    <span
+                      className="h-1 w-1 rounded-full bg-ochre/80"
+                      aria-hidden="true"
+                    />
+                    {program.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+
+            <dl className="mt-9 grid max-w-lg grid-cols-3 gap-4 border-t border-bone/15 pt-6">
               {[
                 { k: "4", l: "Focus areas" },
                 { k: "4", l: "Active campaigns" },
@@ -124,14 +232,8 @@ export default async function HomePage() {
             </dl>
           </div>
 
-          <div className="relative hidden lg:block">
-            <HeroOrbit />
-            <div className="pointer-events-none absolute inset-x-2 bottom-1 flex justify-between text-[0.6rem] uppercase tracking-[0.16em] text-bone/60">
-              <span>Children</span>
-              <span>Older persons</span>
-              <span>Disability</span>
-              <span>Veterans</span>
-            </div>
+          <div className="relative">
+            <HeroFrame items={heroFrames} />
           </div>
         </div>
 
@@ -155,57 +257,33 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ------------------------------------------------------------- purpose */}
-      <section className="section relative">
+      {/* --------------------------------------------------- humanitarian work */}
+      <section className="section border-t border-ink/10">
         <div className="wrap">
-          <div className="grid gap-10 lg:grid-cols-[1fr_1.25fr] lg:gap-20">
-            <Reveal>
-              <p className="eyebrow text-clay">Why BBVF exists</p>
-              <h2 className="display-sm mt-4 text-ink">
-                Care that is specific enough to be useful.
-              </h2>
-              <p className="mt-6 text-sm leading-relaxed text-ink/70">
-                A mattress. A prosthetic fitting. A school uniform. A visit on a
-                quiet afternoon. Vulnerability is rarely abstract, and neither is
-                the response.
-              </p>
+          <Reveal>
+            <SectionHeading
+              eyebrow="Humanitarian services"
+              title="What the foundation does, and for whom."
+              description="Four groups, four specific barriers. Each service below names the person it reaches and the thing it removes: a school fee, a missing wheelchair, an unheated room, a route back to work."
+              action={{ label: "All four programmes", href: "/programs" }}
+            />
+          </Reveal>
+
+          <ServicesShowcase items={services} />
+
+          <Reveal>
+            <p className="mt-8 max-w-2xl border-t border-ink/10 pt-5 text-xs leading-relaxed text-ink/55">
+              BBVF works where vulnerability has a name, a household and a
+              specific missing thing — and stays long enough to see whether that
+              thing made a difference.{" "}
               <Link
                 href="/about"
-                className="group mt-7 inline-flex items-center gap-2 border-b border-ink/20 pb-1 text-sm font-semibold text-ink transition-colors hover:border-clay hover:text-clay"
+                className="font-semibold text-clay underline decoration-clay/30 underline-offset-2 hover:decoration-clay"
               >
                 About the foundation
-                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </Link>
-            </Reveal>
-
-            <Reveal delay={120}>
-              <div className="space-y-6">
-                <p className="font-display text-[1.5rem] leading-[1.45] text-ink/85 md:text-[1.75rem]">
-                  BBVF works where vulnerability has a name, a household and a
-                  specific missing thing — and stays long enough to see whether
-                  that thing made a difference.
-                </p>
-                <div className="rule" />
-                <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
-                  {programs.map((program, index) => (
-                    <div key={program.slug} className="flex gap-3">
-                      <span className="mt-1 font-display text-xs text-clay">
-                        0{index + 1}
-                      </span>
-                      <div>
-                        <h3 className="text-sm font-semibold text-ink">
-                          {program.title}
-                        </h3>
-                        <p className="mt-1 text-xs leading-relaxed text-ink/65">
-                          {program.beneficiaryGroup}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </Reveal>
-          </div>
+            </p>
+          </Reveal>
         </div>
       </section>
 
@@ -214,8 +292,8 @@ export default async function HomePage() {
         <div className="wrap">
           <Reveal>
             <SectionHeading
-              eyebrow="Programs"
-              title="Four groups. One standard of care."
+              eyebrow="Programme detail"
+              title="Every service, itemised."
               description="Each programme has a distinct beneficiary group and a distinct barrier to remove. Support is agreed with the people closest to the need, then followed up."
               action={{ label: "All programmes", href: "/programs" }}
             />
@@ -229,6 +307,8 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      <FieldFilm film={film} />
 
       {/* ----------------------------------------------------------- campaigns */}
       <section className="section border-t border-ink/10">
@@ -312,10 +392,10 @@ export default async function HomePage() {
                     </dt>
                     <dd className="mt-2 font-display text-[1.65rem] leading-none text-bone md:text-[2rem]">
                       {metric.value}
+                      <span className="mt-2 block font-sans text-[0.68rem] leading-relaxed tracking-normal text-bone/60">
+                        {metric.period}
+                      </span>
                     </dd>
-                    <p className="mt-2 text-[0.68rem] leading-relaxed text-bone/60">
-                      {metric.period}
-                    </p>
                   </div>
                 ))}
               </dl>
@@ -337,13 +417,15 @@ export default async function HomePage() {
         <div className="wrap">
           <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
             <Reveal>
-              <p className="eyebrow text-clay">From the field</p>
+              <p className="eyebrow text-clay">Recent activity</p>
               <p className="mt-6 font-display text-3xl leading-tight text-ink md:text-4xl">
                 &ldquo;What happens next matters more than the delivery photograph we
                 have chosen not to publish.&rdquo;
               </p>
-              <p className="mt-5 text-xs text-ink/65">
-                From the November 2026 field update
+              <p className="mt-5 text-xs leading-relaxed text-ink/65">
+                14 November 2026 · Spirit of Mercy Children&rsquo;s Home, Kamae,
+                Kahawa West. The team delivered donations and discussed the needs
+                of around 20 school-going children.
               </p>
               <Link
                 href="/stories"
@@ -379,7 +461,7 @@ export default async function HomePage() {
                   </p>
                   <Link
                     href={`/stories/${featuredStory.slug}`}
-                    className="group mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-clay"
+                    className="group mt-5 inline-flex min-h-[32px] items-center gap-1.5 text-sm font-semibold text-clay"
                   >
                     Read the update
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -495,7 +577,7 @@ export default async function HomePage() {
                       {row.a}{" "}
                       <Link
                         href={row.href}
-                        className="whitespace-nowrap text-clay underline decoration-clay/30 underline-offset-2 hover:decoration-clay"
+                        className="inline-flex min-h-6 items-center whitespace-nowrap text-clay underline decoration-clay/30 underline-offset-2 hover:decoration-clay"
                       >
                         Details
                       </Link>
@@ -509,16 +591,16 @@ export default async function HomePage() {
       </section>
 
       {/* ------------------------------------------------------------- closing */}
-      <section className="relative overflow-hidden bg-clay text-paper">
+      <section className="relative overflow-hidden bg-clay-dark text-paper">
         <div className="grain pointer-events-none absolute inset-0 opacity-40" aria-hidden="true" />
         <div className="wrap relative z-10 py-16 md:py-20">
           <div className="grid items-end gap-8 md:grid-cols-[1.3fr_0.7fr]">
             <div>
-              <p className="eyebrow text-paper/70">Stand with BBVF</p>
+              <p className="eyebrow text-paper/85">Stand with BBVF</p>
               <h2 className="display-sm mt-4 max-w-2xl text-paper">
                 A dignified response starts with knowing exactly what is needed.
               </h2>
-              <p className="mt-5 max-w-xl text-sm leading-relaxed text-paper/80">
+              <p className="mt-5 max-w-xl text-sm leading-relaxed text-paper/90">
                 Give through a verified channel, offer a skill, or tell us about a
                 need we should understand. Every route reaches a named person.
               </p>
@@ -541,7 +623,7 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <p className="mt-10 max-w-3xl border-t border-paper/25 pt-5 text-[0.68rem] leading-relaxed text-paper/80">
+          <p className="mt-10 max-w-3xl border-t border-paper/25 pt-5 text-[0.68rem] leading-relaxed text-paper/90">
             {site.contact.whatsappPolicy}
           </p>
         </div>

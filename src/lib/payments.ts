@@ -14,8 +14,26 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 export type PaymentMethod = "mpesa" | "card";
 
+/**
+ * Both rails are considered "open" only when every value they need exists and
+ * looks like the right kind of value. A publishable Stripe key pasted into the
+ * secret slot, or a callback URL pointing at localhost, silently produces a
+ * checkout that cannot ever settle — so it is treated as not configured, and
+ * the site keeps saying so.
+ */
 export function stripeConfigured(): boolean {
-  return Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET);
+  const key = process.env.STRIPE_SECRET_KEY ?? "";
+  return (
+    /^(sk|rk)_(test|live)_/.test(key) && Boolean(process.env.STRIPE_WEBHOOK_SECRET)
+  );
+}
+
+/** A callback must be a public HTTPS address; Safaricom cannot reach a laptop. */
+export function darajaCallbackUrl(): string | null {
+  const value = (process.env.MPESA_CALLBACK_URL ?? "").trim();
+  if (!value.startsWith("https://")) return null;
+  if (/localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]/i.test(value)) return null;
+  return value;
 }
 
 export function darajaConfigured(): boolean {
@@ -24,7 +42,7 @@ export function darajaConfigured(): boolean {
       process.env.MPESA_CONSUMER_SECRET &&
       process.env.MPESA_SHORTCODE &&
       process.env.MPESA_PASSKEY &&
-      process.env.MPESA_CALLBACK_URL,
+      darajaCallbackUrl(),
   );
 }
 
@@ -39,6 +57,16 @@ export function paymentReference(): string {
 
 export function formatMinorUnits(amount: number): number {
   return Math.round(amount * 100);
+}
+
+/**
+ * Daraja truncates `AccountReference` to 12 characters on a paybill, which would
+ * turn two gifts made on the same day into the same statement line. This keeps
+ * the random tail instead of the date prefix so every gift stays traceable.
+ */
+export function darajaAccountReference(reference: string): string {
+  const tail = (reference.split("-").pop() ?? reference).replace(/[^A-Z0-9]/gi, "");
+  return `BBVF${tail.toUpperCase()}`.slice(0, 12);
 }
 
 /** Normalises Kenyan mobile numbers to the 2547XXXXXXXX form Daraja requires. */
@@ -221,23 +249,30 @@ export async function darajaStkPush(input: {
 > {
   const token = await darajaAccessToken();
   const shortcode = process.env.MPESA_SHORTCODE;
-  const callback = process.env.MPESA_CALLBACK_URL;
+  const callback = darajaCallbackUrl();
   const credentials = stkPassword();
   if (!token || !shortcode || !callback || !credentials) {
     return { ok: false, error: "M-Pesa giving is not configured." };
   }
 
+  // Paybill and Till (Buy Goods) numbers use different transaction types at
+  // Daraja. Set MPESA_SHORTCODE_TYPE=till when the shortcode is a Till number.
+  const transactionType =
+    (process.env.MPESA_SHORTCODE_TYPE ?? "paybill").toLowerCase() === "till"
+      ? "CustomerBuyGoodsOnline"
+      : "CustomerPayBillOnline";
+
   const body = {
     BusinessShortCode: shortcode,
     Password: credentials.password,
     Timestamp: credentials.timestamp,
-    TransactionType: "CustomerPayBillOnline",
+    TransactionType: transactionType,
     Amount: Math.round(input.amount),
     PartyA: input.phone,
     PartyB: shortcode,
     PhoneNumber: input.phone,
     CallBackURL: callback,
-    AccountReference: input.reference.slice(0, 12),
+    AccountReference: darajaAccountReference(input.reference),
     TransactionDesc: input.description.slice(0, 60),
   };
 

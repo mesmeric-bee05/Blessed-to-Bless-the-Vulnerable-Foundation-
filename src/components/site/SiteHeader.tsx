@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { primaryNav, site } from "@/content/site";
+import { primaryNav } from "@/content/site";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { ArrowRight, ChevronDown, Close, Menu } from "@/components/ui/icons";
 
@@ -47,14 +47,6 @@ export function SiteHeader() {
 
   return (
     <>
-      {site.status === "prelaunch" && (
-        <div className="bg-ink px-4 py-2 text-center text-[0.68rem] font-medium tracking-[0.08em] text-bone/80">
-          <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-ochre align-middle" />
-          Preview build — content, contact details and payment rails are pending
-          BBVF verification. Nothing here is a solicitation of funds.
-        </div>
-      )}
-
       <header
         className={`sticky top-0 z-50 border-b transition-all duration-500 ${
           scrolled
@@ -68,7 +60,7 @@ export function SiteHeader() {
           <nav
             ref={navRef}
             aria-label="Primary"
-            className="hidden items-center gap-0.5 xl:flex"
+            className="hidden shrink-0 items-center gap-0 xl:flex"
           >
             {primaryNav.map((item) => {
               const hasChildren = Boolean(item.children?.length);
@@ -87,10 +79,10 @@ export function SiteHeader() {
                       aria-expanded={open}
                       aria-haspopup="true"
                       onClick={() => setOpenMenu(open ? null : item.label)}
-                      className={`flex items-center gap-1 rounded-full px-3.5 py-2 text-[0.82rem] font-medium transition-colors ${
+                      className={`flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-2 text-[0.8rem] font-medium transition-colors ${
                         isActive(item.href)
-                          ? "text-clay"
-                          : "text-ink/75 hover:text-ink"
+                          ? "text-brand"
+                          : "text-ink/75 hover:text-brand"
                       }`}
                     >
                       {item.label}
@@ -103,10 +95,10 @@ export function SiteHeader() {
                   ) : (
                     <Link
                       href={item.href}
-                      className={`rounded-full px-3.5 py-2 text-[0.82rem] font-medium transition-colors ${
+                      className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 text-[0.8rem] font-medium transition-colors ${
                         isActive(item.href)
-                          ? "text-clay"
-                          : "text-ink/75 hover:text-ink"
+                          ? "text-brand"
+                          : "text-ink/75 hover:text-brand"
                       }`}
                     >
                       {item.label}
@@ -159,6 +151,27 @@ export function SiteHeader() {
             </button>
           </div>
         </div>
+
+        {/*
+         * Safety net: if a browser blocks or fails to run the bundle, the
+         * hamburger cannot open. Plain links stay reachable without any
+         * JavaScript at all, so navigation never depends on hydration.
+         */}
+        <noscript>
+          <nav
+            aria-label="All sections"
+            className="wrap flex gap-x-5 gap-y-2 overflow-x-auto border-t border-ink/10 py-2 text-[0.78rem] font-medium text-ink/80 xl:hidden"
+          >
+            {primaryNav.map((item) => (
+              <Link key={item.href} href={item.href} className="whitespace-nowrap py-1">
+                {item.label}
+              </Link>
+            ))}
+            <Link href="/contact" className="whitespace-nowrap py-1">
+              Contact
+            </Link>
+          </nav>
+        </noscript>
       </header>
 
       {mobileOpen && (
@@ -215,12 +228,6 @@ export function SiteHeader() {
                   )}
                 </div>
               ))}
-              <Link
-                href="/contact"
-                className="block px-2 py-4 font-display text-2xl text-ink"
-              >
-                Contact
-              </Link>
             </nav>
 
             <div className="border-t border-ink/10 p-5">

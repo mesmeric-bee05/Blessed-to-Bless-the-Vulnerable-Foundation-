@@ -64,6 +64,12 @@ export default async function PolicyPage({
           <p className="lede mt-5 max-w-2xl">{policy.summary}</p>
           <div className="mt-6 flex flex-wrap items-center gap-3 text-xs text-ink/65">
             <span>Last updated {formatDate(policy.updated)}</span>
+            {policy.publishedOn ? (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>Published {formatDate(policy.publishedOn)}</span>
+              </>
+            ) : null}
             <span aria-hidden="true">·</span>
             <span
               className={`rounded-full border px-2.5 py-0.5 ${
@@ -91,6 +97,15 @@ export default async function PolicyPage({
                     This document describes the practices implemented in this
                     application. It has not yet been reviewed by Kenyan counsel and
                     is published for transparency only.
+                  </p>
+                </div>
+              )}
+
+              {policy.reviewNote && (
+                <div className="mb-8 rounded-2xl border border-clay/30 bg-clay/[0.05] p-5">
+                  <p className="text-sm leading-relaxed text-clay-dark">
+                    <strong className="font-semibold">Review status.</strong>{" "}
+                    {policy.reviewNote}
                   </p>
                 </div>
               )}

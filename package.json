@@ -5,10 +5,15 @@
   "description": "Blessed to Bless the Vulnerable Foundation — official website",
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/sync-media.mjs && node scripts/media-manifest.mjs",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "audit:live": "node scripts/live-audit.mjs",
+    "media:sizes": "node scripts/make-photo-sizes.mjs",
+    "payments:check": "node scripts/payments-check.mjs",
+    "a11y": "node scripts/a11y-sweep.mjs"
   },
   "dependencies": {
     "next": "^16.4.6",
@@ -28,5 +33,13 @@
   },
   "engines": {
     "node": ">=20.9.0"
-  }
+  },
+  "//browserslist": "Next.js 16 defaults to Chrome/Edge/Firefox 111 and Safari 16.4, which leaves older phones — including an iPhone 7 Plus capped at iOS 15 — with a JavaScript bundle that throws on parse and never hydrates. Compiling down to iOS 14/Chrome 87 keeps the menu, accordions and hero rotator working on those devices. See docs/BROWSER-SUPPORT.md.",
+  "browserslist": [
+    "chrome >= 87",
+    "edge >= 88",
+    "firefox >= 78",
+    "safari >= 14",
+    "ios_saf >= 14"
+  ]
 }

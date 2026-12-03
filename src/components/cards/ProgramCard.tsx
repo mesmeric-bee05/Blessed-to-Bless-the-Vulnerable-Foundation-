@@ -32,7 +32,14 @@ export function ProgramCard({
         <div className="mt-6 flex-1">
           <p className="eyebrow text-ink/65">{program.beneficiaryGroup}</p>
           <h3 className="mt-2 font-display text-[1.6rem] leading-tight text-ink">
-            <Link href={`/programs/${program.slug}`} className="focus:outline-none">
+            {/* No route prefetch: on a metered phone the cards below the fold
+                were pulling a full RSC payload for every programme before the
+                visitor had scrolled to them. */}
+            <Link
+              href={`/programs/${program.slug}`}
+              prefetch={false}
+              className="focus:outline-none"
+            >
               <span className="absolute inset-0" aria-hidden="true" />
               {program.title}
             </Link>

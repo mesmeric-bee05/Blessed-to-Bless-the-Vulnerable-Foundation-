@@ -35,8 +35,8 @@ export default function ContactPage() {
           <p>
             Use this form for programmes, referrals, donations, volunteering,
             partnerships, media or accessibility. You will receive a reference for
-            your message. BBVF&rsquo;s dedicated phone, email and office details are
-            being verified and will be published here once confirmed.
+            your message. You can also write to BBVF directly at the published
+            email address below.
           </p>
         }
         meta={
@@ -72,6 +72,85 @@ export default function ContactPage() {
 
             <Reveal delay={100}>
               <div className="space-y-5">
+                <div className="rounded-[var(--radius-card)] border border-ink/10 bg-paper p-6">
+                  <h2 className="font-display text-xl text-ink">Email BBVF</h2>
+                  {site.contact.email ? (
+                    <>
+                      <a
+                        href={`mailto:${site.contact.email}`}
+                        className="tap-target mt-3 break-anywhere text-sm font-semibold text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand"
+                      >
+                        {site.contact.email}
+                      </a>
+                      <p className="mt-3 text-xs leading-relaxed text-ink/65">
+                        For beneficiary referrals and partnership enquiries, use
+                        the subject line that matches your message. Please read the
+                        referral guidance before sending any personal details.
+                      </p>
+                      <p className="mt-3 text-xs leading-relaxed text-ink/65">
+                        A dedicated mailbox on BBVF&rsquo;s own domain — an
+                        organisation address rather than a personal Gmail account —
+                        is being set up for corporate, partner and institutional
+                        correspondence. Until it is live and tested, the address
+                        above is the one that reaches the team; the new address will
+                        be published here, never announced only by message.
+                      </p>
+                      <Link
+                        href="/get-involved#refer"
+                        className="tap-target mt-3 gap-1.5 text-xs font-semibold text-clay underline underline-offset-4"
+                      >
+                        Referral guidance
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </>
+                  ) : null}
+                </div>
+
+                <div className="rounded-[var(--radius-card)] border border-ink/10 bg-paper p-6">
+                  <h2 className="font-display text-xl text-ink">Call BBVF</h2>
+                  {site.contact.phone ? (
+                    <>
+                      <a
+                        href={`tel:${site.contact.phone}`}
+                        className="tap-target mt-3 inline-block text-base font-semibold text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand"
+                      >
+                        {site.contact.phoneDisplay}
+                      </a>
+                      <p className="mt-3 text-xs leading-relaxed text-ink/65">
+                        {site.contact.phoneNote}
+                      </p>
+                    </>
+                  ) : null}
+                  <p className="mt-3 text-xs leading-relaxed text-ink/65">
+                    A safeguarding concern should go through the dedicated route
+                    below, so that it is logged even if the call is missed. If
+                    someone is in immediate danger, call 999 or 112 first.
+                  </p>
+                </div>
+
+                <div className="rounded-[var(--radius-card)] border border-ink/10 bg-bone/70 p-6">
+                  <h2 className="font-display text-xl text-ink">Where BBVF is</h2>
+                  <dl className="mt-3 space-y-2 text-sm text-ink/70">
+                    <div>
+                      <dt className="text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-ink/60">
+                        Registered office
+                      </dt>
+                      <dd className="mt-0.5 text-ink/80">Nairobi, Kenya</dd>
+                    </div>
+                    <div>
+                      <dt className="text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-ink/60">
+                        Postal address
+                      </dt>
+                      <dd className="mt-0.5 text-ink/80">{site.postalAddress}</dd>
+                    </div>
+                  </dl>
+                  <p className="mt-3 text-xs leading-relaxed text-ink/65">
+                    The postal address is for correspondence only. Do not send
+                    donations or supplies there — arrange a drop-off with the team
+                    first so that someone is expecting you.
+                  </p>
+                </div>
+
                 <div className="rounded-[var(--radius-card)] border border-ink/10 bg-bone/70 p-6">
                   <h2 className="font-display text-xl text-ink">Response expectations</h2>
                   <ul className="mt-4 space-y-3 text-sm text-ink/65">
@@ -107,18 +186,19 @@ export default function ContactPage() {
                   </p>
                   <Link
                     href="/safeguarding"
-                    className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-clay underline underline-offset-4"
+                    className="tap-target mt-4 gap-1.5 text-xs font-semibold text-clay underline underline-offset-4"
                   >
                     Report a concern
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
 
-                <PendingNote title="Contact details pending verification">
-                  The discovery record contains a phone number from a third-party
-                  donation listing. BBVF has not verified it, and publishing an
-                  unverified number could expose donors to impersonation. The form is
-                  the reliable channel today. {site.contact.phoneStatus === "pending_verification" ? "" : ""}
+                <PendingNote title="When to write instead of calling">
+                  The phone number comes from BBVF's own outreach material. It is not
+                  a 24-hour line, and a call only becomes a logged report once
+                  someone answers it. Where you need a written record — a
+                  safeguarding concern, a privacy request or a formal referral — use
+                  the form or email so that it is dated and traceable.
                 </PendingNote>
 
                 <div className="rounded-[var(--radius-card)] border border-ink/10 bg-ink p-6 text-bone">
