@@ -4,6 +4,8 @@ import { clientIp, hashIp, isSameOriginRequest } from "@/lib/request";
 import { rateLimit } from "@/lib/rate-limit";
 import { eq, isDbConfigured, dbInsert, dbSelect, dbUpdate } from "@/lib/rest";
 import {
+  cardGiftCurrency,
+  cardLimits,
   cardProvider,
   createPaystackCheckout,
   createStripeCheckout,
@@ -85,13 +87,14 @@ export async function POST(request: Request) {
   // Paystack is the card rail BBVF is expected to open: it settles in KES to a
   // Kenyan bank. Stripe stays available for an entity Stripe accepts directly
   // and charges the configured card currency. Either way the stored currency
-  // is what the webhook compares against.
+  // is what the webhook compares against, and the range comes from the same
+  // helper the checkout form reads, so the donor is never shown one figure and
+  // charged another.
   const cardVia = cardProvider();
-  const cardCurrency = cardVia === "paystack" ? "KES" : (process.env.CARD_CURRENCY ?? "USD");
-  const currency = data.method === "card" ? cardCurrency : "KES";
-  const minAmount = data.method === "card" ? (cardVia === "paystack" ? 100 : 5) : 10;
-  const maxAmount =
-    data.method === "card" ? (cardVia === "paystack" ? 500_000 : 25_000) : 1_000_000;
+  const currency = data.method === "card" ? cardGiftCurrency() : "KES";
+  const limits = cardLimits();
+  const minAmount = data.method === "card" ? limits.min : 10;
+  const maxAmount = data.method === "card" ? limits.max : 1_000_000;
   if (data.amount < minAmount || data.amount > maxAmount) {
     return noStore(
       {
