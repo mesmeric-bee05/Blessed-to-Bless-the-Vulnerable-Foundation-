@@ -73,14 +73,16 @@ export default async function PolicyPage({
             <span aria-hidden="true">·</span>
             <span
               className={`rounded-full border px-2.5 py-0.5 ${
-                policy.status === "published"
+                policy.status === "published" || policy.adoption
                   ? "border-sage/40 bg-sage/[0.08] text-ink/70"
                   : "border-clay/30 bg-clay/[0.06] text-clay-dark"
               }`}
             >
-              {policy.status === "published"
-                ? "Published"
-                : "Draft — pending legal review"}
+              {policy.adoption
+                ? "Adopted by the board"
+                : policy.status === "published"
+                  ? "Published"
+                  : "Draft — pending legal review"}
             </span>
           </div>
         </div>
@@ -99,6 +101,30 @@ export default async function PolicyPage({
                     is published for transparency only.
                   </p>
                 </div>
+              )}
+
+              {policy.adoption ? (
+                <div className="mb-8 rounded-2xl border border-sage/40 bg-sage/[0.07] p-5">
+                  <p className="text-sm leading-relaxed text-ink/80">
+                    <strong className="font-semibold">Adoption record.</strong>{" "}
+                    Adopted by {policy.adoption.adoptedBy ?? "the board of BBVF"} on{" "}
+                    {formatDate(policy.adoption.adoptedOn)}. Reference:{" "}
+                    {policy.adoption.minute}. This is the version the board
+                    adopted; later edits are dated in the review status below.
+                  </p>
+                </div>
+              ) : (
+                policy.adoption === null && (
+                  <div className="mb-8 rounded-2xl border border-ochre/40 bg-ochre/[0.08] p-5">
+                    <p className="text-sm leading-relaxed text-ink/80">
+                      <strong className="font-semibold">Adoption pending.</strong>{" "}
+                      The board of BBVF has not yet recorded formal adoption of this
+                      version. The commitments on this page are the standard BBVF
+                      applies in practice, and this record updates the day the
+                      board&rsquo;s minute is supplied.
+                    </p>
+                  </div>
+                )
               )}
 
               {policy.reviewNote && (

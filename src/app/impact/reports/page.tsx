@@ -42,9 +42,9 @@ const documents = [
   },
   {
     title: "Safeguarding policy",
-    status: "Draft",
+    status: "Published",
     detail:
-      "A public summary is available now on the safeguarding page. The full policy is being finalised before publication.",
+      "The safeguarding policy and the child protection policy are readable in full on this site. Both pages state that the board has not yet recorded formal adoption.",
   },
   {
     title: "Governance and registration documents",
@@ -64,6 +64,7 @@ const statusTone: Record<string, string> = {
   Pending: "border-ochre/40 bg-ochre/[0.12] text-ink/70",
   "Not supplied": "border-clay/30 bg-clay/[0.07] text-clay-dark",
   Draft: "border-ink/15 bg-ink/[0.04] text-ink/70",
+  Published: "border-sage/40 bg-sage/[0.08] text-ink/70",
 };
 
 export default function ReportsPage() {

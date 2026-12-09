@@ -116,9 +116,9 @@ export const governance = {
     },
     {
       item: "Safeguarding policies",
-      status: "Draft",
+      status: "Published — adoption pending",
       detail:
-        "Child and vulnerable-adult safeguarding policies are being finalised. The public safeguarding route is live now and concerns are logged and escalated.",
+        "The safeguarding policy and the child protection policy are published in full on this site, together with a live reporting route. The board has not yet recorded formal adoption and counsel has not reviewed them; both pages state this. Concerns are logged and escalated now.",
     },
     {
       item: "Annual impact report",
@@ -157,6 +157,16 @@ export const governance = {
       title: "Data retention schedule",
       href: "/policies/data-retention",
       note: "Draft for legal review",
+    },
+    {
+      title: "Safeguarding policy",
+      href: "/policies/safeguarding",
+      note: "Published in full — adoption pending",
+    },
+    {
+      title: "Child protection policy",
+      href: "/policies/child-protection",
+      note: "Published in full — adoption pending",
     },
   ],
 } as const;

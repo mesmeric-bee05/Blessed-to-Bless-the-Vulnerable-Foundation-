@@ -1,13 +1,18 @@
 /**
  * Payment provider helpers.
  *
- * Two rails, both server-side only:
- *   * Stripe Checkout for international cards — card data never touches BBVF.
+ * Three rails, all server-side only:
+ *   * Paystack Checkout for Kenyan and international cards — card data never
+ *     touches BBVF. This is the rail BBVF is expected to open first, because
+ *     Paystack onboards Kenyan businesses and settles to a Kenyan bank.
+ *   * Stripe Checkout, kept as an alternative card rail for an entity Stripe
+ *     accepts directly.
  *   * Safaricom Daraja STK Push for M-Pesa — the PIN is entered on the phone.
  *
  * A donation is only marked succeeded by a webhook that has been verified:
- * Stripe via its HMAC signature, Daraja by re-querying the transaction with
- * Safaricom before accepting the callback. Nothing here trusts a browser.
+ * Paystack and Stripe via their HMAC signatures, Daraja by re-querying the
+ * transaction with Safaricom before accepting the callback. Nothing here
+ * trusts a browser.
  */
 
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
@@ -28,6 +33,23 @@ export function stripeConfigured(): boolean {
   );
 }
 
+/**
+ * Paystack signs its webhooks with the secret key itself, so a single key is
+ * enough. A publishable key (pk_...) in the secret slot is a failure, not a
+ * configuration, and is treated as not configured.
+ */
+export function paystackConfigured(): boolean {
+  const key = (process.env.PAYSTACK_SECRET_KEY ?? "").trim();
+  return /^sk_(test|live)_[A-Za-z0-9]{16,}$/.test(key);
+}
+
+/** Which card provider would take a gift right now, if any. */
+export function cardProvider(): "paystack" | "stripe" | null {
+  if (paystackConfigured()) return "paystack";
+  if (stripeConfigured()) return "stripe";
+  return null;
+}
+
 /** A callback must be a public HTTPS address; Safaricom cannot reach a laptop. */
 export function darajaCallbackUrl(): string | null {
   const value = (process.env.MPESA_CALLBACK_URL ?? "").trim();
@@ -46,8 +68,13 @@ export function darajaConfigured(): boolean {
   );
 }
 
-export function paymentRails(): { mpesa: boolean; card: boolean } {
-  return { mpesa: darajaConfigured(), card: stripeConfigured() };
+export function paymentRails(): {
+  mpesa: boolean;
+  card: boolean;
+  cardProvider: "paystack" | "stripe" | null;
+} {
+  const card = cardProvider();
+  return { mpesa: darajaConfigured(), card: Boolean(card), cardProvider: card };
 }
 
 export function paymentReference(): string {
@@ -186,6 +213,100 @@ export function verifyStripeSignature(
       return false;
     }
   });
+}
+
+// ----------------------------------------------------------------- Paystack
+
+/**
+ * Starts a Paystack hosted checkout. Paystack takes an integer amount in the
+ * currency's minor unit (kobo/cents), and Kenya settles in KES, so the site
+ * charges KES when this rail is the card provider.
+ */
+export async function createPaystackCheckout(input: {
+  amount: number;
+  currency: string;
+  reference: string;
+  campaignTitle?: string;
+  email: string;
+  origin: string;
+}): Promise<{ ok: true; url: string; id: string } | { ok: false; error: string }> {
+  const key = process.env.PAYSTACK_SECRET_KEY;
+  if (!key) return { ok: false, error: "Card giving is not configured." };
+
+  const currency = input.currency.toUpperCase();
+  const amount = formatMinorUnits(input.amount);
+  if (!Number.isInteger(amount) || amount < 1) {
+    return { ok: false, error: "That amount cannot be charged." };
+  }
+
+  try {
+    const response = await fetch("https://api.paystack.co/transaction/initialize", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        email: input.email,
+        amount,
+        currency,
+        reference: input.reference,
+        callback_url: `${input.origin}/donate/thank-you?ref=${encodeURIComponent(
+          input.reference,
+        )}`,
+        metadata: {
+          reference: input.reference,
+          campaign: input.campaignTitle ?? null,
+          custom_fields: [
+            {
+              display_name: "Donation reference",
+              variable_name: "reference",
+              value: input.reference,
+            },
+          ],
+        },
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
+    const data = (await response.json()) as {
+      status?: boolean;
+      message?: string;
+      data?: { authorization_url?: string; access_code?: string; reference?: string };
+    };
+    if (!response.ok || !data.status || !data.data?.authorization_url) {
+      console.error(`[payments] paystack initialize failed: ${response.status}`);
+      return { ok: false, error: "The card provider could not start a checkout." };
+    }
+    return {
+      ok: true,
+      url: data.data.authorization_url,
+      id: data.data.reference || input.reference,
+    };
+  } catch {
+    return { ok: false, error: "The card provider is unreachable right now." };
+  }
+}
+
+/**
+ * Verifies a Paystack webhook: `x-paystack-signature` is the lower-case hex
+ * HMAC-SHA512 of the raw request body, keyed with the secret key. The body must
+ * be hashed as received, so the route reads it as text before parsing.
+ */
+export function verifyPaystackSignature(
+  payload: string,
+  header: string | null,
+  secret: string | null,
+): boolean {
+  if (!header || !secret) return false;
+  const expected = createHmac("sha512", secret).update(payload).digest();
+  let actual: Buffer;
+  try {
+    actual = Buffer.from(header.trim(), "hex");
+  } catch {
+    return false;
+  }
+  return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
 // ------------------------------------------------------------------- Daraja

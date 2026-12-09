@@ -1,5 +1,21 @@
 # Changelog
 
+## 9 December 2026 — Paystack card rail, private link withdrawn
+
+**Paystack is now the preferred card rail.** `/api/donations/intent` starts a
+Paystack hosted checkout in KES when `PAYSTACK_SECRET_KEY` is set, and falls
+back to Stripe only when it is not. A new endpoint, `/api/webhooks/paystack`,
+verifies the `x-paystack-signature` HMAC-SHA512 over the raw body, compares the
+paid amount in minor units and the currency with the stored donation, and
+credits the gift only on `charge.success` with `status=success`. Refunds arrive
+through `refund.processed`. The rail stays switched off until the key exists,
+and `/donate`, `/donate/checkout` and `/donate/status` name the provider that is
+actually configured. `npm run payments:check` reports the new variable.
+
+**The private handover link is withdrawn.** `public/handover/` is deleted and
+redeployed, so the unlisted delivery link sent to BBVF on 9 December no longer
+resolves. The documents remain in this chat and can be resent on request.
+
 ## 24 November 2026 — responsive pass
 
 **Phones download a third of the bytes.** Every photograph ships 640px and

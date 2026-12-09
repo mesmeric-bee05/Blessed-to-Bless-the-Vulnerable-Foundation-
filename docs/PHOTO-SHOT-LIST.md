@@ -1,7 +1,7 @@
 # BBVF photo & film shot list
 
 **Prepared for:** Blessed to Bless the Vulnerable Foundation
-**Purpose:** replace the last licensed photographs on bbvf.org with the foundation's own pictures, and put a short field film on the home page.
+**Purpose:** replace the last licensed photographs on the BBVF website with the foundation's own pictures, and put a short field film on the home page.
 **Version:** December 2026
 
 ---

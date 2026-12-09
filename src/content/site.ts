@@ -68,7 +68,14 @@ export const site = {
   status: (process.env.NEXT_PUBLIC_SITE_STATUS ?? "live") as
     | "prelaunch"
     | "live",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.bbvf.org",
+  /**
+   * The address the site is served from today. The earlier default,
+   * https://www.bbvf.org, is a domain BBVF does not own and does not resolve;
+   * every canonical tag and sitemap entry pointed at it. See
+   * src/lib/site-url.ts for the one place to change when the real domain is
+   * live.
+   */
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://bbvf-website-z2zbp7.freebuff.site",
 } as const;
 
 export type NavItem = {

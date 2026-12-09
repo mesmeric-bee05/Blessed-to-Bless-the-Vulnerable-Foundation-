@@ -178,11 +178,12 @@ export default function GovernancePage() {
           <div className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16">
             <Reveal>
               <p className="eyebrow text-clay">Documents</p>
-              <h2 className="display-sm mt-4 text-ink">Published and in draft.</h2>
+              <h2 className="display-sm mt-4 text-ink">Published in full.</h2>
               <p className="mt-5 text-sm leading-relaxed text-ink/70">
-                Draft documents are published openly so that partners can review
-                them, but they are labelled as drafts because they have not yet
-                completed legal review.
+                Every document below is readable in full on this site, without
+                asking for a copy. Each page states its own review status: a
+                document published for transparency says so plainly rather than
+                presenting itself as legally reviewed.
               </p>
               <Link
                 href="/transparency"

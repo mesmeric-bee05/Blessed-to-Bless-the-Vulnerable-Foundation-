@@ -29,7 +29,7 @@ jobs:
       - name: Production build
         run: npm run build
         env:
-          NEXT_PUBLIC_SITE_URL: https://www.bbvf.org
+          NEXT_PUBLIC_SITE_URL: https://bbvf-website-z2zbp7.freebuff.site
           NEXT_PUBLIC_SITE_STATUS: live
 
       # Audit the dependencies that actually ship. The advisories currently open

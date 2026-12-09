@@ -79,8 +79,10 @@ export default async function CheckoutPage({
                 <PendingNote title="How confirmation works">
                   An M-Pesa callback is not trusted on its own: BBVF re-queries
                   Safaricom for the transaction result before crediting a gift. A
-                  card gift is credited only from a signature-verified Stripe
-                  webhook, and the amount is compared with the stored donation.
+                  card gift is credited only from a signature-verified payment
+                  webhook (Paystack, or Stripe when that rail is the one
+                  configured), and the amount and currency are compared with the
+                  stored donation.
                 </PendingNote>
 
                 <div className="rounded-[var(--radius-card)] border border-ink/10 bg-bone/70 p-6">

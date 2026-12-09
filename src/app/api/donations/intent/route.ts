@@ -4,12 +4,13 @@ import { clientIp, hashIp, isSameOriginRequest } from "@/lib/request";
 import { rateLimit } from "@/lib/rate-limit";
 import { eq, isDbConfigured, dbInsert, dbSelect, dbUpdate } from "@/lib/rest";
 import {
+  cardProvider,
+  createPaystackCheckout,
   createStripeCheckout,
   darajaStkPush,
   normalizeKenyanPhone,
   paymentRails,
   paymentReference,
-  stripeConfigured,
 } from "@/lib/payments";
 
 export const runtime = "nodejs";
@@ -81,9 +82,16 @@ export async function POST(request: Request) {
     );
   }
 
-  const currency = data.method === "card" ? (process.env.CARD_CURRENCY ?? "USD") : "KES";
-  const minAmount = data.method === "card" ? 5 : 10;
-  const maxAmount = data.method === "card" ? 25_000 : 1_000_000;
+  // Paystack is the card rail BBVF is expected to open: it settles in KES to a
+  // Kenyan bank. Stripe stays available for an entity Stripe accepts directly
+  // and charges the configured card currency. Either way the stored currency
+  // is what the webhook compares against.
+  const cardVia = cardProvider();
+  const cardCurrency = cardVia === "paystack" ? "KES" : (process.env.CARD_CURRENCY ?? "USD");
+  const currency = data.method === "card" ? cardCurrency : "KES";
+  const minAmount = data.method === "card" ? (cardVia === "paystack" ? 100 : 5) : 10;
+  const maxAmount =
+    data.method === "card" ? (cardVia === "paystack" ? 500_000 : 25_000) : 1_000_000;
   if (data.amount < minAmount || data.amount > maxAmount) {
     return noStore(
       {
@@ -127,7 +135,8 @@ export async function POST(request: Request) {
     amount: data.amount,
     currency,
     state: "initiated",
-    provider: data.method === "mpesa" ? "mpesa" : "stripe",
+    provider:
+      data.method === "mpesa" ? "mpesa" : cardVia === "paystack" ? "paystack" : "stripe",
     is_anonymous: false,
     marketing_consent: false,
     notes: `ip_hash:${hashIp(ip)}`,
@@ -172,19 +181,28 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!stripeConfigured()) {
+  if (!cardVia) {
     return noStore({ ok: false, error: "Card giving is not configured." }, 503);
   }
 
   const origin = new URL(request.url).origin;
-  const checkout = await createStripeCheckout({
-    amount: data.amount,
-    currency,
-    reference,
-    campaignTitle: campaign?.title,
-    email: data.email,
-    origin,
-  });
+  const checkout = await (cardVia === "paystack"
+    ? createPaystackCheckout({
+        amount: data.amount,
+        currency,
+        reference,
+        campaignTitle: campaign?.title,
+        email: data.email,
+        origin,
+      })
+    : createStripeCheckout({
+        amount: data.amount,
+        currency,
+        reference,
+        campaignTitle: campaign?.title,
+        email: data.email,
+        origin,
+      }));
   if (!checkout.ok) {
     await dbUpdate("donations", `reference=${eq(reference)}&state=eq.initiated`, {
       state: "failed",

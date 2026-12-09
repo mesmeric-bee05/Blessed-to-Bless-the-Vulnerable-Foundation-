@@ -124,10 +124,11 @@ export default function SafeguardingPage() {
                   >
                     child protection policy
                   </Link>{" "}
-                  are published as drafts for consultation. BBVF&rsquo;s board has not
-                  yet adopted them and Kenyan counsel has not reviewed them. The
-                  reporting route they describe is the one this website operates
-                  today, so a concern can be raised now.
+                  are published in full on this site. BBVF&rsquo;s board has not yet
+                  recorded formal adoption and Kenyan counsel has not reviewed
+                  them, so each page states that plainly. The reporting route they
+                  describe is the one this website operates today, so a concern
+                  can be raised now.
                 </PendingNote>
                 <PendingNote title="Takedown requests">
                   To request removal of a photograph or story, use this form and

@@ -32,6 +32,7 @@ export const dynamic = "force-dynamic";
 
 export default function GivingStatusPage() {
   const rails = paymentRails();
+  const cardName = rails.cardProvider === "paystack" ? "Paystack" : "Stripe";
 
   const routes = [
     {
@@ -60,11 +61,11 @@ export default function GivingStatusPage() {
       name: "Card (Visa / Mastercard)",
       status: rails.card ? "Live" : "Pending",
       live: rails.card,
-      who: "Stripe",
-      donor: "Enters card details on Stripe's hosted page; BBVF never receives them.",
+      who: cardName,
+      donor: `Enters card details on ${cardName}'s hosted page; BBVF never receives them.`,
       pending: rails.card
-        ? "Nothing. Credited only from a signature-verified Stripe confirmation."
-        : "A verified provider account that can settle to BBVF's bank, with its secret key and webhook secret.",
+        ? `Nothing. Credited only from a signature-verified ${cardName} confirmation.`
+        : "A verified provider account that can settle to BBVF's bank, with its secret key and webhook secret. Paystack is the expected rail for a Kenyan entity.",
       href: "/donate/checkout?method=card",
       external: false,
     },
@@ -112,7 +113,7 @@ export default function GivingStatusPage() {
           <>
             <span>Live routes: {routes.filter((route) => route.live).length} of {routes.length}</span>
             <span>Status read from the server on each visit</span>
-            <span>Reviewed 3 December 2026</span>
+            <span>Reviewed 9 December 2026</span>
           </>
         }
       />

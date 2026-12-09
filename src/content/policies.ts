@@ -4,6 +4,15 @@ export type PolicySection = {
   list?: string[];
 };
 
+export type PolicyAdoption = {
+  /** ISO date on which the board adopted the policy. */
+  adoptedOn: string;
+  /** Minute or resolution reference, e.g. "Minute 4/2026, board meeting of 9 December 2026". */
+  minute: string;
+  /** Who adopted it. Defaults to the board of BBVF on the page. */
+  adoptedBy?: string;
+};
+
 export type Policy = {
   slug: string;
   title: string;
@@ -14,6 +23,15 @@ export type Policy = {
   status: "draft-legal-review" | "published";
   /** Set when a published document still awaits legal review, or a similar caveat. */
   reviewNote?: string;
+  /**
+   * The board's adoption record. Leave null until BBVF supplies the date and
+   * the minute or resolution reference: an adoption date is a fact the board
+   * creates, so the site does not guess one. When it is set, the policy page
+   * shows an adoption block and the status changes from "Published" to
+   * "Adopted by the board", and the caveat text stops saying the board has
+   * not adopted it.
+   */
+  adoption?: PolicyAdoption | null;
   sections: PolicySection[];
 };
 
@@ -33,7 +51,7 @@ export const policies: Policy[] = [
         heading: "Who is responsible for your data",
         paragraphs: [
           "Blessed to Bless the Vulnerable Foundation (BBVF) is the data controller for personal data collected through this website. BBVF is in the process of confirming its registration with the Office of the Data Protection Commissioner (ODPC). The registration number and a named privacy contact will be published here once verified.",
-          "This notice is a draft prepared for legal review. It describes the data practices actually implemented in this application; it is not a substitute for advice from Kenyan counsel.",
+          "This notice describes the data practices actually implemented in this application. It has not yet been reviewed by Kenyan counsel and is not a substitute for legal advice.",
         ],
       },
       {
@@ -333,18 +351,20 @@ export const policies: Policy[] = [
   },
 ];
 
-const safeguardingDraftNote =
-  "Draft published for consultation. BBVF's board has not yet adopted this policy and Kenyan counsel has not reviewed it. The reporting route it describes is the one this website actually operates today.";
+const safeguardingReviewNote =
+  "Published in full on 9 December 2026 for public reading and consultation. Kenyan counsel has not reviewed this version. The reporting route it describes is the one this website actually operates today. Whether the board has adopted it is recorded separately on this page, from the board's own minute.";
 
 policies.push(
   {
     slug: "safeguarding",
     title: "Safeguarding policy",
     summary:
-      "How BBVF prevents harm to children, older persons, persons with disabilities and veterans, how a concern is raised and what happens after it is recorded. Draft for board adoption and legal review.",
-    updated: "2026-12-03",
-    status: "draft-legal-review",
-    reviewNote: safeguardingDraftNote,
+      "How BBVF prevents harm to children, older persons, persons with disabilities and veterans, how a concern is raised and what happens after it is recorded. Published in full; board adoption pending.",
+    updated: "2026-12-09",
+    publishedOn: "2026-12-09",
+    status: "published",
+    reviewNote: safeguardingReviewNote,
+    adoption: null,
     sections: [
       {
         heading: "Purpose and scope",
@@ -410,7 +430,7 @@ policies.push(
       {
         heading: "Adoption and review",
         paragraphs: [
-          "This is a draft. It becomes BBVF policy only when the board adopts it and the adoption date is recorded here. It will be reviewed at least annually and after any serious incident, and the review date will be published on this page.",
+          "This version is published so that partners, funders and the people BBVF serves can read it without asking for a copy. It becomes the board-adopted policy only when the adoption date and minute reference are recorded here. Until then the commitments above are the standard BBVF applies in practice. It will be reviewed at least annually and after any serious incident, and the review date will be published on this page.",
         ],
       },
     ],
@@ -419,10 +439,12 @@ policies.push(
     slug: "child-protection",
     title: "Child protection policy",
     summary:
-      "How BBVF safeguards children it meets through programmes, partner homes and school support, including disclosure handling, escalation and the use of photographs. Draft for board adoption and legal review.",
-    updated: "2026-12-03",
-    status: "draft-legal-review",
-    reviewNote: safeguardingDraftNote,
+      "How BBVF safeguards children it meets through programmes, partner homes and school support, including disclosure handling, escalation and the use of photographs. Published in full; board adoption pending.",
+    updated: "2026-12-09",
+    publishedOn: "2026-12-09",
+    status: "published",
+    reviewNote: safeguardingReviewNote,
+    adoption: null,
     sections: [
       {
         heading: "Scope",
@@ -481,7 +503,7 @@ policies.push(
       {
         heading: "Adoption and review",
         paragraphs: [
-          "This is a draft. It becomes BBVF policy only when the board adopts it and the adoption date is recorded here. It will be reviewed at least annually, and after any serious incident, with the review date published on this page.",
+          "This version is published so that partners, funders and the families BBVF serves can read it in full. It becomes the board-adopted policy only when the adoption date and minute reference are recorded here. Until then the commitments above are the standard BBVF applies in practice. It will be reviewed at least annually, and after any serious incident, with the review date published on this page.",
         ],
       },
     ],

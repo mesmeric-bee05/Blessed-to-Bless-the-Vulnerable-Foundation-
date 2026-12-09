@@ -56,13 +56,13 @@ const hub = [
     title: "Data protection",
     body: "What data is collected, why, how long it is kept and how to exercise your rights.",
     href: "/policies/privacy",
-    status: "Draft for legal review",
+    status: "Published",
   },
   {
     title: "Donation terms",
     body: "Current giving routes, receipts, refunds, designation of funds and the fraud warning.",
     href: "/policies/donations",
-    status: "Draft for legal review",
+    status: "Published",
   },
   {
     title: "Accessibility",

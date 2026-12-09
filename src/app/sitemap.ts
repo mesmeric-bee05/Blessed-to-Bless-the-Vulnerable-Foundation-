@@ -14,7 +14,7 @@ import { absoluteUrl } from "@/lib/site-url";
  * listed without a code change.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date("2026-12-02T00:00:00Z");
+  const now = new Date("2026-12-09T00:00:00Z");
   const [programs, campaigns, stories, policies] = await Promise.all([
     getPublicPrograms(),
     getPublicCampaigns(),

@@ -71,10 +71,16 @@ export default async function PoliciesPage() {
                     <span>Updated {formatDate(policy.updated)}</span>
                     <span
                       className={
-                        policy.status === "published" ? "text-sage" : "text-clay"
+                        policy.status === "published" || policy.adoption
+                          ? "text-sage"
+                          : "text-clay"
                       }
                     >
-                      {policy.status === "published" ? "Published" : "Draft"}
+                      {policy.adoption
+                        ? "Adopted by the board"
+                        : policy.status === "published"
+                          ? "Published"
+                          : "Draft"}
                     </span>
                   </div>
                 </Link>
@@ -85,13 +91,14 @@ export default async function PoliciesPage() {
           <Reveal>
             <div className="mt-8">
               <PendingNote title="Published, with one caveat">
-                Every document listed here is linked from the site and states its
-                own status. Six describe practices this application actually
-                implements, but have not yet been reviewed by Kenyan counsel; the
-                safeguarding and child protection policies are drafts published
-                for consultation and have not yet been adopted by BBVF&rsquo;s
-                board. Each page says so at the top. When counsel or the board
-                returns comments, the text and the dates on this page are updated.
+                Every document listed here is linked from the site in full and
+                states its own status. Six describe practices this application
+                actually implements, but have not yet been reviewed by Kenyan
+                counsel. The safeguarding and child protection policies were
+                published in full on 9 December 2026 for consultation; BBVF&rsquo;s
+                board has not yet recorded formal adoption. Each page says so at
+                the top. When counsel or the board returns comments, the text and
+                the dates on this page are updated.
               </PendingNote>
             </div>
           </Reveal>

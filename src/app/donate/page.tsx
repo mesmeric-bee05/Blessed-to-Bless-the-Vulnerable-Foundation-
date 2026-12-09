@@ -39,6 +39,7 @@ export const dynamic = "force-dynamic";
 
 export default function DonatePage() {
   const rails = paymentRails();
+  const cardName = rails.cardProvider === "paystack" ? "Paystack" : "Stripe";
 
   return (
     <>
@@ -162,14 +163,14 @@ export default function DonatePage() {
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-ink/70">
                   {rails.card
-                    ? "Give by international card through Stripe's hosted checkout. Your card details are entered on Stripe, never on a BBVF server, and the gift is credited only after Stripe's signed confirmation."
+                    ? `Give by card through ${cardName}'s hosted checkout. Your card details are entered on ${cardName}, never on a BBVF server, and the gift is credited only after ${cardName}'s signed confirmation.`
                     : "Each route below needs a verified account, settlement currency, refunds and reconciliation before it can take money. None is live yet — register interest and we will tell you when it is tested."}
                 </p>
                 <ul className="mt-4 flex-1 space-y-2 border-t border-ink/10 pt-4">
                   {[
                     {
                       label: "Card",
-                      detail: "Stripe hosted checkout — card details never reach BBVF",
+                      detail: `${cardName} hosted checkout — card details never reach BBVF`,
                       live: rails.card,
                     },
                     {

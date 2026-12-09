@@ -13,6 +13,7 @@
 
 const stripeKey = process.env.STRIPE_SECRET_KEY ?? "";
 const stripeSecret = process.env.STRIPE_WEBHOOK_SECRET ?? "";
+const paystackKey = (process.env.PAYSTACK_SECRET_KEY ?? "").trim();
 const mpesa = {
   MPESA_CONSUMER_KEY: process.env.MPESA_CONSUMER_KEY,
   MPESA_CONSUMER_SECRET: process.env.MPESA_CONSUMER_SECRET,
@@ -28,7 +29,10 @@ const callbackOk =
   callback.startsWith("https://") &&
   !/localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]/i.test(callback);
 
-const cardReady = stripeKeyShape && ok(stripeSecret);
+const paystackKeyShape = /^sk_(test|live)_[A-Za-z0-9]{16,}$/.test(paystackKey);
+const paystackReady = paystackKeyShape;
+const stripeReady = stripeKeyShape && ok(stripeSecret);
+const cardReady = paystackReady || stripeReady;
 const mpesaReady =
   ok(mpesa.MPESA_CONSUMER_KEY) &&
   ok(mpesa.MPESA_CONSUMER_SECRET) &&
@@ -37,6 +41,7 @@ const mpesaReady =
   callbackOk;
 
 const rows = [
+  ["Card (Paystack)", "PAYSTACK_SECRET_KEY", paystackKey ? (paystackKeyShape ? "set, correct shape" : "set, WRONG shape (needs sk_test_/sk_live_)") : "missing"],
   ["Card (Stripe)", "STRIPE_SECRET_KEY", stripeKey ? (stripeKeyShape ? "set, correct shape" : "set, WRONG shape (needs sk_test_/sk_live_)") : "missing"],
   ["Card (Stripe)", "STRIPE_WEBHOOK_SECRET", ok(stripeSecret) ? "set" : "missing"],
   ["M-Pesa (Daraja)", "MPESA_CONSUMER_KEY", ok(mpesa.MPESA_CONSUMER_KEY) ? "set" : "missing"],
@@ -54,7 +59,7 @@ for (const [rail, name, state] of rows) {
 }
 
 console.log(
-  `\n  Card rail:   ${cardReady ? "READY — /api/donations/intent will start a Stripe Checkout" : "not connected"}`,
+  `\n  Card rail:   ${paystackReady ? "READY — /api/donations/intent will start a Paystack checkout (KES)" : stripeReady ? "READY — /api/donations/intent will start a Stripe Checkout" : "not connected"}`,
 );
 console.log(
   `  M-Pesa rail: ${mpesaReady ? "READY — /api/donations/intent will send an STK Push" : "not connected"}`,

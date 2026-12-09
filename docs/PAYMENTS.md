@@ -1,7 +1,11 @@
-# Taking payments: Stripe (cards) and M-Pesa (Daraja)
+# Taking payments: Paystack (cards), Stripe (cards) and M-Pesa (Daraja)
 
-The site can take money through two rails. Both are built, tested against their
+The site can take money through three rails. All are built, tested against their
 providers' contracts, and deliberately switched off until real credentials exist.
+Two of them are card rails: **Paystack is preferred for a Kenyan entity**, and
+Stripe is kept for an entity Stripe accepts directly. When both card keys exist,
+Paystack wins; the stored donation currency follows the provider (KES for
+Paystack, `CARD_CURRENCY` for Stripe).
 Until the variables below are set, `/donate/checkout` says "not connected" and
 `/api/donations/intent` refuses the request. The site never shows a success page
 for a payment it cannot verify.
@@ -12,7 +16,38 @@ chat message.
 
 ---
 
-## Stripe (cards) — test mode first
+## Paystack (cards) — the Kenyan rail
+
+Paystack is a Stripe company that onboards Kenyan businesses, charges KES cards
+and M-Pesa, and settles to a Kenyan bank. Give the **secret key** only.
+
+1. Create or open the BBVF account at `dashboard.paystack.com`. Complete the
+   business profile with the registered name, KRA PIN and settlement bank. Use
+   test mode until Paystack has approved the business.
+2. **Settings → API Keys & Webhooks**. Copy the **Secret Key**
+   (`sk_test_…` or `sk_live_…`). The public key is not used by this site.
+3. Set `PAYSTACK_SECRET_KEY` in hosting. Nothing else is needed: the webhook is
+   signed with this same key (HMAC-SHA512 of the raw body).
+4. **Settings → API Keys & Webhooks → Webhook URL**:
+   `https://<your-domain>/api/webhooks/paystack`. The handler credits a donation
+   only on `charge.success` with `status=success`, and only when the amount in
+   minor units and the currency match the stored donation. A mismatch is parked
+   as `under_review`, never credited.
+5. Redeploy, then give KES 100 on `/donate/checkout` with Paystack's published
+   test card (`4084 0840 8408 4081`, any future expiry, CVV `408`, PIN `0000`,
+   OTP `123456`). Confirm the row in `donations` becomes `succeeded` and the
+   event appears in `payment_events` with `provider=paystack`.
+6. Refund the test gift in the Paystack dashboard and confirm the site records
+   `refunded` and a row in `refunds`.
+
+Card gifts on this rail are charged in KES, with a minimum of KES 100 and a
+maximum of KES 500,000 per gift. `PAYSTACK_SECRET_KEY` in the wrong shape (for
+example a `pk_…` public key) is treated as not configured, so the site keeps
+saying "pending" rather than opening a checkout that cannot settle.
+
+---
+
+## Stripe (cards) — optional alternative rail
 
 Test mode takes no real money and needs no company registration to start.
 
@@ -115,7 +150,8 @@ provider itself says the payment completed. Duplicate callbacks are ignored.
 
 ## Rules the code enforces
 
-- Card data never touches BBVF servers; Stripe's hosted page collects it.
+- Card data never touches BBVF servers; Paystack's or Stripe's hosted page
+  collects it.
 - M-Pesa is re-queried server to server before a donation is marked paid.
 - Webhook signatures are checked with a timestamp tolerance, and the amount and
   currency are compared with the intent that was created.
