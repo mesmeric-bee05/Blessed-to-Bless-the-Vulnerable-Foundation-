@@ -50,6 +50,24 @@ export function cardProvider(): "paystack" | "stripe" | null {
   return null;
 }
 
+/**
+ * The currency a card gift is charged in, and the range it may fall in. The
+ * checkout form and the server must state the same figures, or a donor is shown
+ * dollars and charged shillings. Paystack settles in KES; Stripe charges the
+ * configured card currency. With no rail configured, the expected Paystack
+ * figures are used so the page never promises dollars it cannot charge.
+ */
+export function cardGiftCurrency(): string {
+  if (stripeConfigured() && !paystackConfigured()) {
+    return (process.env.CARD_CURRENCY ?? "USD").toUpperCase();
+  }
+  return "KES";
+}
+
+export function cardLimits(): { min: number; max: number } {
+  return cardGiftCurrency() === "KES" ? { min: 100, max: 500_000 } : { min: 5, max: 25_000 };
+}
+
 /** A callback must be a public HTTPS address; Safaricom cannot reach a laptop. */
 export function darajaCallbackUrl(): string | null {
   const value = (process.env.MPESA_CALLBACK_URL ?? "").trim();
