@@ -203,7 +203,10 @@ export async function getPublicPolicies(): Promise<Policy[]> {
 
   const merged = new Map(staticPolicies.map((policy) => [policy.slug, policy]));
   for (const row of rows) {
+    // Keep the fields the CMS does not store (adoption record, publication
+    // date, review note) so a CMS edit cannot silently drop them.
     merged.set(row.slug, {
+      ...merged.get(row.slug),
       slug: row.slug,
       title: row.title,
       summary: row.summary,
