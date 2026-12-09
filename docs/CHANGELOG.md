@@ -1,5 +1,16 @@
 # Changelog
 
+## 9 December 2026 — card form states the currency the server charges
+
+**The card form said dollars while the server charged shillings.** On
+`/donate/checkout` the card tab hard-coded `USD`, dollar presets and a
+5–25,000 range, while `/api/donations/intent` charges KES on Paystack with a
+100–500,000 range. A donor who entered 25 would have been refused, and one who
+read "USD" would have been charged shillings. The currency and range now come
+from `cardGiftCurrency()` and `cardLimits()` in `src/lib/payments.ts`, so the
+form and the server state the same figures. The rail stays pending until
+`PAYSTACK_SECRET_KEY` exists.
+
 ## 9 December 2026 — share cards and search descriptions
 
 **Every page now has a share card.** `pageMetadata` built its own Open Graph
