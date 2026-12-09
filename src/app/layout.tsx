@@ -6,7 +6,7 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { site } from "@/content/site";
 import { absoluteUrl } from "@/lib/site-url";
 import { JsonLd } from "@/components/ui/JsonLd";
-import { organizationSchema, websiteSchema } from "@/lib/seo";
+import { organizationSchema, websiteSchema, trimDescription } from "@/lib/seo";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     default: "BBVF — children, elders and disability support in Nairobi",
     template: `%s — ${site.shortName}`,
   },
-  description: site.description,
+  description: trimDescription(site.description),
   applicationName: site.name,
   authors: [{ name: site.name }],
   creator: site.name,
@@ -44,13 +44,13 @@ export const metadata: Metadata = {
     url: absoluteUrl("/"),
     siteName: site.name,
     title: "BBVF — children, elders and disability support in Nairobi",
-    description: site.description,
+    description: trimDescription(site.description),
     images: [{ url: "/og-brand.jpg", width: 1200, height: 630, alt: site.name }],
   },
   twitter: {
     card: "summary_large_image",
     title: "BBVF — children, elders and disability support in Nairobi",
-    description: site.description,
+    description: trimDescription(site.description),
     images: ["/og-brand.jpg"],
   },
 };

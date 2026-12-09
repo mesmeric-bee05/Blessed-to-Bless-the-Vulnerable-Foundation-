@@ -13,6 +13,31 @@ import type { Faq } from "@/content/faqs";
  */
 const TITLE_ROOM = 55;
 
+/**
+ * A search result and a social card both cut a description at roughly 160
+ * characters. A policy summary written for the page can be longer than that,
+ * so the metadata copy is trimmed at a word boundary instead of being lost
+ * mid-sentence.
+ */
+const DESCRIPTION_ROOM = 158;
+
+export function trimDescription(description: string): string {
+  const clean = description.replace(/\s+/g, " ").trim();
+  if (clean.length <= DESCRIPTION_ROOM) return clean;
+  const cut = clean.slice(0, DESCRIPTION_ROOM - 1);
+  const boundary = cut.lastIndexOf(" ");
+  const kept = boundary > 80 ? cut.slice(0, boundary) : cut;
+  return `${kept.replace(/[\s\u2014\u2013,:;.]+$/, "")}\u2026`;
+}
+
+/** The brand card used when a page has no picture of its own. */
+const DEFAULT_IMAGE = {
+  url: "/og-brand.jpg",
+  width: 1200,
+  height: 630,
+  alt: site.name,
+};
+
 function trimTitle(title: string): string {
   if (title.length <= TITLE_ROOM) return title;
   const cut = title.slice(0, TITLE_ROOM - 1);
@@ -31,6 +56,7 @@ export function pageMetadata(input: {
 }): Metadata {
   const url = absoluteUrl(input.path);
   const shortTitle = trimTitle(input.title);
+  const description = trimDescription(input.description);
   const fullTitle =
     input.path === "/" ? input.title : `${shortTitle} — ${site.shortName}`;
 
@@ -39,7 +65,7 @@ export function pageMetadata(input: {
     // already carried the suffix rendered as "… — BBVF — BBVF". The bare title
     // is used here and the full form only where a template does not apply.
     title: shortTitle,
-    description: input.description,
+    description,
     alternates: { canonical: url },
     robots: input.noindex
       ? { index: false, follow: false }
@@ -49,14 +75,18 @@ export function pageMetadata(input: {
       url,
       siteName: site.name,
       title: fullTitle,
-      description: input.description,
+      description,
       locale: "en_KE",
+      // Next replaces this whole object per page, so the image must be named
+      // here or every page except the home page shares a card with no picture.
+      images: [DEFAULT_IMAGE],
       ...(input.publishedTime ? { publishedTime: input.publishedTime } : {}),
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
-      description: input.description,
+      description,
+      images: [DEFAULT_IMAGE.url],
     },
   };
 }
