@@ -13,13 +13,19 @@ export function DonationCheckout({
   availability,
   initialMethod = "mpesa",
   campaignSlug,
+  cardCurrency = "KES",
+  cardRange = { min: 100, max: 500_000 },
 }: {
   availability: { mpesa: boolean; card: boolean };
   initialMethod?: Method;
   campaignSlug?: string;
+  cardCurrency?: string;
+  cardRange?: { min: number; max: number };
 }) {
   const [method, setMethod] = useState<Method>(initialMethod);
-  const [amount, setAmount] = useState<string>("1000");
+  const [amount, setAmount] = useState<string>(() =>
+    initialMethod === "card" && cardCurrency !== "KES" ? "25" : "1000",
+  );
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -29,13 +35,14 @@ export function DonationCheckout({
   const [reference, setReference] = useState<string | null>(null);
   const [startedAt] = useState(() => Date.now());
 
-  const currency = method === "card" ? "USD" : "KES";
-  const presets = method === "card" ? USD_PRESETS : KES_PRESETS;
+  const currency = method === "card" ? cardCurrency : "KES";
+  const presets =
+    method === "card" && cardCurrency !== "KES" ? USD_PRESETS : KES_PRESETS;
   const available = method === "mpesa" ? availability.mpesa : availability.card;
 
   function chooseMethod(next: Method) {
     setMethod(next);
-    setAmount(next === "card" ? "25" : "1000");
+    setAmount(next === "card" ? (cardCurrency === "KES" ? "1000" : "25") : "1000");
     setStatus("idle");
     setMessage(null);
     setReference(null);
@@ -162,7 +169,12 @@ export function DonationCheckout({
         {(
           [
             { key: "mpesa", label: "M-Pesa", detail: "Kenya · KES", open: availability.mpesa },
-            { key: "card", label: "Card", detail: "International · USD", open: availability.card },
+            {
+              key: "card",
+              label: "Card",
+              detail: `${cardCurrency === "KES" ? "Kenya" : "International"} · ${cardCurrency}`,
+              open: availability.card,
+            },
           ] as const
         ).map((option) => (
           <button
@@ -207,8 +219,8 @@ export function DonationCheckout({
         <input
           aria-label={`Amount in ${currency}`}
           type="number"
-          min={method === "card" ? 5 : 10}
-          max={method === "card" ? 25000 : 1000000}
+          min={method === "card" ? cardRange.min : 10}
+          max={method === "card" ? cardRange.max : 1000000}
           step="1"
           value={amount}
           onChange={(event) => setAmount(event.target.value)}
