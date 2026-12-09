@@ -1,5 +1,18 @@
 # Changelog
 
+## 9 December 2026 — share cards and search descriptions
+
+**Every page now has a share card.** `pageMetadata` built its own Open Graph
+object without an image, and Next replaces that object per page rather than
+merging it, so only the home page carried `/og-brand.jpg`. A link to `/donate`
+or to a policy, shared on WhatsApp or LinkedIn, showed no picture. The brand
+card is now named in both `openGraph` and `twitter` metadata.
+
+**Descriptions fit a search result.** A policy summary written for the page can
+run past 200 characters, and a search result cuts at about 160. `pageMetadata`
+and the root layout now trim the copy at a word boundary with an ellipsis. The
+visible page text is unchanged.
+
 ## 9 December 2026 — Paystack card rail, private link withdrawn
 
 **Paystack is now the preferred card rail.** `/api/donations/intent` starts a
@@ -21,6 +34,10 @@ rather than what they can do now.
 **The private handover link is withdrawn.** `public/handover/` is deleted and
 redeployed, so the unlisted delivery link sent to BBVF on 9 December no longer
 resolves. The documents remain in this chat and can be resent on request.
+
+**A second unlisted link was made later the same day** for the 41-page pack
+(`public/handover/16f2a96e261fb6791d1cbc4e/`), and is withdrawn again once BBVF
+confirms receipt.
 
 ## 24 November 2026 — responsive pass
 
