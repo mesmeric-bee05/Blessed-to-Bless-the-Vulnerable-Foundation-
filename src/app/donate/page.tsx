@@ -39,7 +39,9 @@ export const dynamic = "force-dynamic";
 
 export default function DonatePage() {
   const rails = paymentRails();
-  const cardName = rails.cardProvider === "paystack" ? "Paystack" : "Stripe";
+  // Paystack is the expected card rail, so the pending wording names it. Stripe
+  // is only named when it is the rail actually configured.
+  const cardName = rails.cardProvider === "stripe" ? "Stripe" : "Paystack";
 
   return (
     <>

@@ -12,6 +12,12 @@ through `refund.processed`. The rail stays switched off until the key exists,
 and `/donate`, `/donate/checkout` and `/donate/status` name the provider that is
 actually configured. `npm run payments:check` reports the new variable.
 
+**The pending card box now names the right provider.** With no card key set, the
+card block on `/donate` and the card row on `/donate/status` fell back to naming
+Stripe, though Paystack is the expected rail. Both now name Paystack until a
+provider is configured, and the status row describes what a donor *would* do
+rather than what they can do now.
+
 **The private handover link is withdrawn.** `public/handover/` is deleted and
 redeployed, so the unlisted delivery link sent to BBVF on 9 December no longer
 resolves. The documents remain in this chat and can be resent on request.

@@ -32,7 +32,9 @@ export const dynamic = "force-dynamic";
 
 export default function GivingStatusPage() {
   const rails = paymentRails();
-  const cardName = rails.cardProvider === "paystack" ? "Paystack" : "Stripe";
+  // Name the rail that would take a gift: the configured one, or Paystack, the
+  // rail BBVF is expected to open, when none is configured yet.
+  const cardName = rails.cardProvider === "stripe" ? "Stripe" : "Paystack";
 
   const routes = [
     {
@@ -62,7 +64,9 @@ export default function GivingStatusPage() {
       status: rails.card ? "Live" : "Pending",
       live: rails.card,
       who: cardName,
-      donor: `Enters card details on ${cardName}'s hosted page; BBVF never receives them.`,
+      donor: rails.card
+        ? `Enters card details on ${cardName}'s hosted page; BBVF never receives them.`
+        : `Would enter card details on ${cardName}'s hosted page; BBVF never receives them.`,
       pending: rails.card
         ? `Nothing. Credited only from a signature-verified ${cardName} confirmation.`
         : "A verified provider account that can settle to BBVF's bank, with its secret key and webhook secret. Paystack is the expected rail for a Kenyan entity.",
