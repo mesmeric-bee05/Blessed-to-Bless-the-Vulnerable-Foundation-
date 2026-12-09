@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Reveal } from "@/components/motion/Reveal";
 import { DonationCheckout } from "@/components/donations/DonationCheckout";
 import { PendingNote } from "@/components/ui/PendingNote";
-import { paymentRails } from "@/lib/payments";
+import { cardGiftCurrency, cardLimits, paymentRails } from "@/lib/payments";
 import { pageMetadata, breadcrumbSchema } from "@/lib/seo";
 import { JsonLd } from "@/components/ui/JsonLd";
 
@@ -70,6 +70,8 @@ export default async function CheckoutPage({
                   availability={rails}
                   initialMethod={initial}
                   campaignSlug={campaign}
+                  cardCurrency={cardGiftCurrency()}
+                  cardRange={cardLimits()}
                 />
               </div>
             </Reveal>
